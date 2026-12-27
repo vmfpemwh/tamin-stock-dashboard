@@ -46,6 +46,7 @@ import {
 } from "@/lib/format";
 import { StockAnalyticsStrip } from "./StockAnalyticsStrip";
 import { FilingsAndSourcesTab } from "./FilingsAndSourcesTab";
+import { ReportsSubstackTab } from "./ReportsSubstackTab";
 
 const NOTION_TEMPLATE_MD = `## 1. Company Overview
 - 비즈니스 모델 및 매출 세그먼트:
@@ -78,7 +79,8 @@ type TabKey =
   | "sources"
   | "quarterly"
   | "news"
-  | "sa_analysis";
+  | "sa_analysis"
+  | "reports";
 
 interface SeekingAlphaArticle {
   id: string;
@@ -626,6 +628,12 @@ export function StockWorkspace({
                 <option value="Not started">Not started</option>
                 <option value="Sold">Sold</option>
               </select>
+              <Link
+                href={`/charts?ticker=${encodeURIComponent(stock.ticker)}&preset=${encodeURIComponent("4지표 비교")}`}
+                className="inline-flex items-center gap-1 rounded-lg border border-blue-500/35 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 transition-colors"
+              >
+                4지표 비교 차트 ↗
+              </Link>
             </div>
             {stock.one_liner && (
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -894,6 +902,11 @@ export function StockWorkspace({
                 ? `SA Analysis (${saArticles.filter((a) => a.kind === "analysis").length})`
                 : "SA Analysis",
             icon: MessageSquareText,
+          },
+          {
+            key: "reports" as TabKey,
+            label: "리포트 · Substack",
+            icon: Sparkles,
           },
         ].map((item) => {
           const Icon = item.icon;
@@ -1982,6 +1995,11 @@ export function StockWorkspace({
             })()
           )}
         </div>
+      )}
+
+      {/* TAB 8: Full Reports & Substack */}
+      {tab === "reports" && (
+        <ReportsSubstackTab ticker={stock.ticker} companyName={stock.name} />
       )}
     </div>
   );

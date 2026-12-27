@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   Layers,
   Wallet,
+  LineChart,
+  Filter,
   Lock,
   LogOut,
   FlaskConical,
@@ -26,6 +28,8 @@ interface AppShellProps {
 const NAV_ITEMS = [
   { href: "/", label: "홈 보드", icon: LayoutDashboard },
   { href: "/stocks", label: "보유 · 관심종목", icon: Layers },
+  { href: "/charts", label: "멀티 차트", icon: LineChart },
+  { href: "/screener", label: "스크리너", icon: Filter },
   { href: "/accounts", label: "계좌 · 원칙", icon: Wallet },
 ];
 
