@@ -1,0 +1,2596 @@
+{
+  "exported_at": "2026-12-13T02:00:41.377060+00:00",
+  "total_stocks": 82,
+  "cleanup_log": [
+    "Filled missing ticker TGLS for Technoglass",
+    "Updated Block ticker SQ -> XYZ",
+    "Corrected ticker NIKE -> NKE",
+    "Merged duplicate entry for YETI",
+    "Swapped ticker/name for SHYF (Shyft Group)"
+  ],
+  "stocks": [
+    {
+      "ticker": "TJX",
+      "name": "TJ Maxx",
+      "status": "Holding",
+      "research_priority": 5,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Amazon proof with treasure hunting shopping experience (20-60% below full-price retailers)",
+          "Recession resilient as consumers trade down for bargains",
+          "Moat: extensive opportunistic buying network (1,200 associates buying from 21,000+ vendors in 100 countries)"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "Full-price retailers are managing inventory tighter with better data, reducing excess supply",
+            "rebuttal": "Fashion and seasonal SKU unpredictability remains structural; TJX keeps lean inventory to buy opportunistically across 21k+ vendors"
+          }
+        ],
+        "trust": [
+          "Treasure-hunt store experience hard to replicate online",
+          "1,200+ buyers & 21,000+ vendor relationships create buying scale",
+          "Lean inventory structure gives flexibility to load up cheap goods"
+        ],
+        "worry": [
+          "Tighter inventory management at department stores reducing off-price supply",
+          "Wage inflation pressuring SG&A (~20% of sales)",
+          "Store saturation in mature US market"
+        ],
+        "watch": [
+          "Merchandise margin (mark-on vs markdown trend)",
+          "Comp-store sales growth & inventory turnover vs Ross / Burlington",
+          "International expansion pace (TK Maxx in Europe, Australia)"
+        ]
+      },
+      "research_notes_md": "## Business Overview\n- Price at 20-60% below full price retailers with treasure hunt shopping experience and rapid inventory turnover.\n- Cost Structure: ~70% Cost of Sales (buying costs, freight/diesel), ~20% SG&A (wage costs).\n- Banners: TJ Maxx (jewelry/accessories), Marshalls (footwear/men's), Sierra (outdoor), TK Maxx (EU major off-price retailer).\n- Opportunistic buying: 1,200 associates buying from over 21k vendors in 100 countries. Stay lean on inventory for buying flexibility.\n\n## Competitive Landscape\n- Direct competitors: Ross Stores, Burlington, Nordstrom Rack.\n- Indirect competitors: department stores, wholesale clubs (Costco, Sam's), Amazon.\n\n## Valuation Approach\n- Estimate overall retail market growth -> off-price retail share -> TJX market share -> operating margin.\n- Key check: Does off-price benefit more in expanding or contracting retail environments?",
+      "todos": [
+        {
+          "title": "drivers of merchandise margin",
+          "is_done": false,
+          "category": "Financials"
+        },
+        {
+          "title": "retail & off-price retail industry research (margins, store sales, inventory turnover, vendor networks)",
+          "is_done": false,
+          "category": "Industry"
+        },
+        {
+          "title": "Amazon clothing trend research",
+          "is_done": false,
+          "category": "Competition"
+        },
+        {
+          "title": "relationship between retailer's inventory and TJX's sales or COGS",
+          "is_done": false,
+          "category": "Business"
+        },
+        {
+          "title": "Responses during recession (2008 calls & results)",
+          "is_done": false,
+          "category": "History"
+        },
+        {
+          "title": "Management compensation structure & insider/institutional ownership",
+          "is_done": false,
+          "category": "Management"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Expansion - further into US and internationally?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "How is purchasing impacted as full-price retailers reduce inventory levels with better predictability?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 18.0,
+      "notion_url": "https://app.notion.com/p/3b6f4444b6d44dee98ee50b23e974827",
+      "updated_at": "2026-12-13T02:00:41.376599+00:00"
+    },
+    {
+      "ticker": "META",
+      "name": "Meta",
+      "status": "Holding",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Unmatched global social graph and advertiser ROI across Family of Apps",
+          "AI recommendation engine improving engagement and ad conversion efficiency",
+          "High operating leverage and strong FCF generation funding buybacks and AI infrastructure"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "Short-form video competition (TikTok, YouTube Shorts) eroding time spent",
+            "rebuttal": "Reels engagement and monetization rate closing the gap with Feed/Stories"
+          },
+          {
+            "bear_case": "Regulatory headwinds (DMA, GDPR) and heavy AI/Reality Labs CapEx",
+            "rebuttal": "Core ads cash engine remains dominant; CapEx builds proprietary AI moat if ROIC holds"
+          }
+        ],
+        "trust": [
+          "Family of Apps network effect and ad targeting ROI",
+          "Owner-operator leadership with rapid execution",
+          "Strong cash conversion from core advertising"
+        ],
+        "worry": [
+          "Escalating AI CapEx and Reality Labs operating losses",
+          "EU DMA and global privacy regulations",
+          "Short-form video competition"
+        ],
+        "watch": [
+          "Family of Apps operating margin & ad impression / price-per-ad growth",
+          "Annual CapEx guidance vs FCF conversion",
+          "Reality Labs loss trajectory and Meta AI engagement"
+        ]
+      },
+      "research_notes_md": "## Headwinds & Risks\n- Privacy / Platform: Apple ATT impact; potential Android privacy changes.\n- Regulations: GDPR, EU Digital Markets Act (DMA - cross-service data consent, messaging interoperability), CCPA/CPRA.\n- Competition: Engagement and monetization vs TikTok and YouTube Shorts.\n- Leadership note: Sheryl Sandberg stepped down as COO; Javier Olivan replaced her.",
+      "todos": [
+        {
+          "title": "Annual Shareholder Meeting",
+          "is_done": true,
+          "category": "Governance"
+        },
+        {
+          "title": "Research Meta AI competitiveness",
+          "is_done": false,
+          "category": "Product"
+        },
+        {
+          "title": "Research Apple impact on ad revenue",
+          "is_done": false,
+          "category": "Competition"
+        },
+        {
+          "title": "Compare engagement between Reels, TikTok, and YT Shorts",
+          "is_done": false,
+          "category": "Competition"
+        },
+        {
+          "title": "Research monetization rate of IG Stories & Reels",
+          "is_done": false,
+          "category": "Business"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Can Android follow Apple ATT-like tracking restrictions?",
+          "status": "open",
+          "latest_answer": "Google signaled keeping existing tracking with substantial notice",
+          "source_quarter": ""
+        },
+        {
+          "question": "How much does EU Digital Markets Act (DMA) impact cross-service ad targeting?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 18.0,
+      "notion_url": "https://app.notion.com/p/ddbce2c8a9a3487e84c2989f2aede337",
+      "updated_at": "2026-12-13T02:00:41.376712+00:00"
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "status": "Holding",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Vertical integration across EV manufacturing, charging network, and energy storage",
+          "Optionality in FSD software subscription and autonomous fleet",
+          "Brand scale and direct-to-consumer distribution advantage"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "EV price competition compressing automotive gross margins",
+            "rebuttal": "Energy generation/storage growth and high-margin software/FSD mix can offset auto margin pressure"
+          }
+        ],
+        "trust": [
+          "Manufacturing cost efficiency and Megapack energy storage growth",
+          "Real-world driving data scale for FSD",
+          "Strong balance sheet relative to legacy/EV peers"
+        ],
+        "worry": [
+          "Auto gross margin compression and EV price wars",
+          "FSD regulatory and technical timeline slippage",
+          "Governance and key-man risk / stock dilution"
+        ],
+        "watch": [
+          "Automotive gross margin ex-regulatory credits",
+          "FSD take-rate & subscription revenue disclosure",
+          "Energy storage deployment (GWh) and margin"
+        ]
+      },
+      "research_notes_md": "## Key Research Focus\n- Demand vs production schedule volatility.\n- EV competitive margin comparison and cold-weather performance.\n- Battery supply chain constraints as industry bottleneck.\n- FSD subscription unit economics and governance/dilution risk.",
+      "todos": [
+        {
+          "title": "Analyze Q3 2022 10-Q",
+          "is_done": true,
+          "category": "Financials"
+        },
+        {
+          "title": "Research EV competition",
+          "is_done": false,
+          "category": "Competition"
+        },
+        {
+          "title": "Research EV/TSLA battery supply chain",
+          "is_done": false,
+          "category": "Supply Chain"
+        },
+        {
+          "title": "Profitability of FSD subscription model",
+          "is_done": false,
+          "category": "Business"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Is softening delivery growth a demand problem or production/cycle volatility?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "Automotive gross margin trajectory vs EV competitors?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "Dilution impact of Elon Musk compensation / 25% voting stake request?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 18.0,
+      "notion_url": "https://app.notion.com/p/a922fa80cadd4f4e85951e439e6a032e",
+      "updated_at": "2026-12-13T02:00:41.376715+00:00"
+    },
+    {
+      "ticker": "BKTI",
+      "name": "BK Technologies",
+      "status": "In Research",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "",
+      "country": "US",
+      "tags": [
+        "SmallCap"
+      ],
+      "one_liner": "safety communication device for firefighters",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Asset-light transition to contract manufacturing turned ROIC solidly positive",
+          "Product mix shift to higher-margin BKR 9000 multi-band radio (42%+ gross margin guidance)",
+          "Counter-positioning in niche wildfire / public-safety communications with insider buying"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "Motorola Solutions dominates public safety radio market with deep entrenchment",
+            "rebuttal": "BKTI offers much lower-priced, value-focused multi-band radios tailored to budget-constrained agencies and wildfire crews"
+          }
+        ],
+        "trust": [
+          "CEO turnaround execution since 2021 and insider share purchases",
+          "Contract manufacturing shift driving structural gross margin expansion",
+          "Pricing power (5-10% price increase in April 2025)"
+        ],
+        "worry": [
+          "Lumpy government/agency budget cycles",
+          "Heavy reliance on BKR 9000 adoption curve",
+          "Small-cap liquidity and customer concentration"
+        ],
+        "watch": [
+          "Gross margin sustaining >= 42% target",
+          "BKR 9000 order backlog and repeat agency orders",
+          "Software / InteropONE recurring revenue traction"
+        ]
+      },
+      "research_notes_md": "## Key Notes\n- Possible moats: solid share in niche wildfire segment, counter-positioning (affordable valuable product to niche market), user-friendly software.\n- Suspended dividend in 2022 to fund growth for new products like BKR 9000 (launched 2023).\n- Transition into contract manufacturing instead of in-house -> ROIC turned positive with asset-light model.\n- Decent amount of insider buys over past 3 years; CEO turned business around after joining in 2021.\n- Margin improvement drivers: asset-light manufacturing, product mix shift to BKR 9000, 5-10% price increase in April 2025, 42% gross margin guidance for 2025.",
+      "todos": [
+        {
+          "title": "Check customer reviews of BKR 9000 and BK software",
+          "is_done": false,
+          "category": "Product"
+        },
+        {
+          "title": "Verify standalone margin profile of BKR 9000",
+          "is_done": false,
+          "category": "Financials"
+        },
+        {
+          "title": "Analyze new recurring SaaS/software model roadmap",
+          "is_done": false,
+          "category": "Business"
+        }
+      ],
+      "questions": [
+        {
+          "question": "How good is BKR 9000 in field reliability compared to Motorola Solutions?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "What is the margin profile of BKR 9000 itself?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "How meaningful can the new software/SaaS model become?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 3.0,
+      "notion_url": "https://app.notion.com/p/2384ebb3b2e4805a9cc2da50d8929aac",
+      "updated_at": "2026-12-13T02:00:41.376827+00:00"
+    },
+    {
+      "ticker": "FTLF",
+      "name": "FitLife Brands",
+      "status": "In Research",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [
+        "SmallCap"
+      ],
+      "one_liner": "Nutrition acquirer",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Owner-operator CEO Dayton Judd (12-13% individual stake, 60% insider ownership) with proven turnaround track record",
+          "Disciplined roll-up playbook: buy distressed/undervalued brands (MRC, MusclePharm, Irwin) with cash/debt (no equity dilution) and cut SG&A",
+          "Distribution synergy: push Amazon-native brands into retail (CVS, Walmart, GNC) and retail brands onto Amazon"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "Heavy channel concentration (66% Amazon, 23% GNC) and Q4 2024 GNC commercial dispute",
+            "rebuttal": "Irwin Naturals acquisition diversifies into CVS/Walmart and reduces GNC dependence; online sales still growing"
+          },
+          {
+            "bear_case": "Legacy FitLife wholesale revenue declined (-16% in 2024)",
+            "rebuttal": "High gross margin (41.3% ex-amortization) and accretive M&A at <6x pre-synergy EBITDA offset legacy wholesale drag"
+          }
+        ],
+        "trust": [
+          "CEO Dayton Judd's capital allocation discipline (opportunistic buybacks, no-equity M&A)",
+          "60% insider ownership aligned with minority shareholders",
+          "Proven post-acquisition SG&A cut and gross margin expansion playbook"
+        ],
+        "worry": [
+          "High dependence on Amazon (66%) and GNC (23%) channel terms",
+          "Integration & term-loan leverage risk from Irwin Naturals deal",
+          "Organic growth slowdown in legacy brands"
+        ],
+        "watch": [
+          "Organic revenue growth excluding acquisitions (Amazon vs wholesale)",
+          "Debt paydown pace and FCF conversion post-Irwin deal",
+          "Gross margin excluding step-up amortization sustaining >40%"
+        ]
+      },
+      "research_notes_md": "## Notes/Questions\n\n### Notes\n\n- Relationship with GNC\n  - had commercial dispute with GNC Q4 2024 so rejected orders from GNC from Dec 1, 2024 thru Jan 23, 2025\n\n### Questions\n\n- How much leverage does FTLF have vs Amazon/GNC?\n\n---\n\n## Company Overview\n\n### Business Model & Segments\n\n- Distribution\n  - 66% of sales thru Amazon\n  - 23% of sales thru GNC\n- Manufacturing\n  - outsourced to certified contract manufacturers\n  - sometimes license raw material and supply manufacturers\n  - manufacturers ship directly to fulfillment center or customer\n  - vendor qualification program + quality control\n- 4 segments\n  - NDR\n    - sold on GNC (100 different products sold on 700 stores)\n  - iSatori\n    - retail and online\n  - MRC\n    - mostly online like Amazon\n  - MusclePharm\n    - wholesale and online\n    - acquired Oct 2023\n\n### Revenue Breakdown\n\n- online 67%\n- US 95%\n\n### Key Milestones & History\n\n## Industry & Market\n\n### Market Size & Growth Rate\n\n#### Porter’s Five Forces\n\n### Market Trends\n\n### Regulatory Environment\n\n## Competitive Landscape\n\n### Key Competitors\n\n### Product Comparison\n\n### Market Share\n\n### Consolidation & M&A\n\n- buy low, fix, and grow\n- finds distressed or undervalued but fundamentally solid brands\n- synergy for distribution\n  - introduce products sold in Amazon to retail locations\n- Irwin\n  - FTLF wil gain access to major retails (CVS, Walmart, etc) and push other brands to these channels too\n\n## Moat & Competitive Advantages\n\n### Moat\n\n## Management & Corporate Governance\n\n### Leadership Background\n\n- CEO Dayton Judd\n  - Joined 2018 when company was near bankruptcy due to over-reliance on GNC\n  - Harvard MBA, McKinsey consultant, and hedge fund manager with value investing focus\n  - activist investor in FitLife before becoming CEO\n  - First year 2018 turnaround\n    - gross margin jumped from 29% to 39%\n    - turned net loss into net profit\n    - slashed debt from 2.4M to 0.5M\n  - Turnaround strategy: focus on e-commerce and diversify distribution\n\n  \n\n### Capital Allocation & Shareholder Returns\n\n- Buyback\n  - repurchased 20% of shares in 2018-2019\n  - even though authorized, not bought back in 2023-2024 (opportunistic)\n- M&A\n  - MRC Deal\n    - fund by cash and loan with no equity\n    - cut SG&A and increased EBITDA\n    - willing to exit regions or cut inventory if not meeting profit threshold\n    - led to MusclePharm and Irwin Naturals deal\n  - Irwin deal\n    - \\<6x pre-synergy EBITDA funded by term loan\n- Reinvestment into e-commerce and product innovation\n  - 19 new products in 2024\n\n### Management Compensation\n\n- CEO: 398K plus performance bonus\n\n### Management vs Institutional Ownership\n\n- CEO Judd\n  - 12-13% owner as an individual\n- insiders owning 60%\n\n#### Any Hedge Fund Transactions\n\n### Insider Trades\n\n- CEO rarely sold\n\n## Financial Analysis\n\n### Revenue & Earnings Growth\n\n- 2024 grew rev 22%, mostly due to MRC and MusclePharm acquisition\n  - Legacy Fitlife rev decreased 10%\n    - -16% in wholesale\n    - +3% online sales\n\n### Cost Structure\n\n- distribution and platform fees to Amazon → COGS not reduction of revenue\n  - FTLF still responsible for delivery (principal, not agent)\n- advertising fees to Amazon → marketing expense\n- gross margin excluding amortization of step up in 2024 = 41.3%\n  - higher margin from MRC and Legacy Fitlife\n\n### Balance Sheet\n\n### Cash Flow Generation\n\n### Key Ratios\n\n## Valuation\n\n### Intrinsic Valuation\n\n### Relative Valuation\n\n### Margin of Safety\n\n### Bear/Mid/Bull Case\n\n## Growth Catalysts & Opportunities\n\n## Risk Analysis\n\n## Conclusion & Investment Thesis\n\n### Overall Assessment\n\n### Investment Thesis\n\n#### 3 Main Reasons:\n\n#### 3 Main Short Thesis:\n\n#1 Reason\n\n- Rebuttal\n\n#2 Reason\n\n- Rebuttal\n\n#3 Reason\n\n- Rebuttal\n\n### Action Plan\n\n### Trust/Worry/Watch\n\n#### Trust (3 Main Convictions):\n\n#### Worry (3 Main Risks):\n\n#### Watch (3 Key Monitoring Triggers):",
+      "todos": [
+        {
+          "title": "Evaluate leverage vs Amazon & GNC post-Q4 2024 GNC dispute",
+          "is_done": false,
+          "category": "Channel"
+        },
+        {
+          "title": "Track Irwin Naturals integration and CVS/Walmart cross-selling",
+          "is_done": false,
+          "category": "M&A"
+        },
+        {
+          "title": "Build Bear/Mid/Bull valuation with debt paydown schedule",
+          "is_done": false,
+          "category": "Valuation"
+        }
+      ],
+      "questions": [
+        {
+          "question": "How much leverage does FTLF have vs Amazon/GNC?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 3.0,
+      "notion_url": "https://app.notion.com/p/2874ebb3b2e4806b8489e29db0477f5f",
+      "updated_at": "2026-12-13T02:00:41.376835+00:00"
+    },
+    {
+      "ticker": "GAMB",
+      "name": "Gambling.com",
+      "status": "In Research",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "online gambling",
+      "country": "US",
+      "tags": [
+        "SmallCap"
+      ],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "## Notes/Questions\n\n### Notes\n\n- main trends to monitor\n  - Search effectiveness in AI development\n  - How much operators willing to spend for marketing\n- comparable in a different industry (”middleman”)\n  - bookings.com\n\n### Questions\n\n- Operators spend billions to acquire customers. Any possibility for industry to consolidate and marketing spend decrease?\n\n- as they cutback spending, they can rely on quality over quantity. Can [gambling.com](http://gambling.com) become quality established brand for operators?\n\n- What’s the trend for state legalization of sports betting/online casino?\n\n- - \n\n---\n\n## Company Overview\n\n### Business Model & Segments\n\n- “middleman” - affiliate marketing commissions (80% revenue) for online gambling operators\n  - Cost per Acquisition (CPA) fee for each referral\n  - or revenue share commissions\n  - many are hybrid between CPA and revenue share\n  - more leaning into revshare/hybrid → more recurring rev\n- subscription from customers\n  - fantasy news, odds data\n\n  \n\n### Revenue Breakdown\n\n- Geography\n  - about 50% from US\n  - rest of world % is growing\n- Product type\n  - 72% casino\n  - 26% sports betting\n\n### Key Milestones & History\n\n## Industry & Market\n\n### Market Size & Growth Rate\n\n- GlobalOnline gambling - 10% CAGR\n- US online gambling - 39% CAGR\n- online operators typically spend 20-25% of rev in marketing\n- benefit from fierce competition to acquire customers\n\n#### Porter’s Five Forces\n\n### Market Trends\n\n- US sports gambling\n  - CA and TX still illegal\n- iGaming (online casino) only legal in 6 states\n\n### Regulatory Environment\n\n- some states are formalizing regulation of affiliates\n  - can raise compliance cost but also knock out other small competitors\n\n## Competitive Landscape\n\n### Key Competitors\n\n### Product Comparison\n\n### Market Share\n\n- single digit % in global gambling affiliate market share\n- US: 15-20% of gambling affiliate spend\n\n### Consolidation & M&A\n\n- biggest shareholder is a PE firm\n\n## Moat & Competitive Advantages\n\n### Moat\n\n- premium domain (gambling.com, casinos.com)\n- SEO mastery\n  - in-house SEO team\n  - adapting to Google algorithm\n- data from users\n  - sports data from OddsJam - sell B2B\n\n## Management & Corporate Governance\n\n### Leadership Background\n\n- Charles Gilespie\n  - co-founder and CEO\n  - 9.9% ownership\n- Mark Blanford (”godfather of onlien gambling”)\n  - retired from board in 2024 but still has 25% of shares\n\n### Capital Allocation & Shareholder Returns\n\n- opportunistic leverage and buybacks\n\n### Management Compensation\n\n- 10-year Performance plan for CEO\n  - grants options in tranches upon market cap milestones\n- stock based compensation - 0.44M\n  - not huge\n\n### Management vs Institutional Ownership\n\n- insiders - 45-48%\n- institution - 22%\n- public float - 30-35%\n  - mgmt want to increase float via secondary sales by pre-IPO holders\n\n#### Any Hedge Fund Transactions\n\n### Insider Trades\n\n## Financial Analysis\n\n### Revenue & Earnings Growth\n\n### Cost Structure\n\n- imply gross margin \\~100%\n  - probably should include revenue share to operators as COGS\n- 7.5% of rev to R&D\n- most of SG&A and R&D are fixed: salary, R&D costs\n\n### Balance Sheet\n\n### Cash Flow Generation\n\n- almost all OCF = FCF (not much CAPEX)\n\n### Key Ratios\n\n## Valuation\n\n### Intrinsic Valuation\n\n### Relative Valuation\n\n### Margin of Safety\n\n### Bear/Mid/Bull Case\n\n## Growth Catalysts & Opportunities\n\n- catalysts\n  - state legalization\n- expansion of sports data & sub services\n\n## Risk Analysis\n\n- Google AI - less clicking websites\n  - management: less impacted since users want to compare/read reviews themselves\n  - would still be referred by ai summary since “high authority”\n\n## Conclusion & Investment Thesis\n\n### Overall Assessment\n\n### Investment Thesis\n\n#### 3 Main Reasons:\n\n#### 3 Main Short Thesis:\n\n#1 Reason\n\n- Rebuttal\n\n#2 Reason\n\n- Rebuttal\n\n#3 Reason\n\n- Rebuttal\n\n### Action Plan\n\n### Trust/Worry/Watch\n\n#### Trust (3 Main Convictions):\n\n#### Worry (3 Main Risks):\n\n#### Watch (3 Key Monitoring Triggers):",
+      "todos": [],
+      "questions": [
+        {
+          "question": "Operators spend billions to acquire customers. Any possibility for industry to consolidate and marketing spend decrease?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "as they cutback spending, they can rely on quality over quantity. Can [gambling.com](http://gambling.com) become quality established brand for operators?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "What’s the trend for state legalization of sports betting/online casino?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "-",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 3.0,
+      "notion_url": "https://app.notion.com/p/25b4ebb3b2e480349c7ae3bdb78f520e",
+      "updated_at": "2026-12-13T02:00:41.376848+00:00"
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "Alphabet",
+      "status": "In Research",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "Tech",
+      "country": "US",
+      "tags": [
+        "Stalwart"
+      ],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Dominant Search (~90% share) & YouTube scale with unmatched advertiser ecosystem",
+          "Google Cloud fastest-growing segment (~28% YoY in Q1 2025) driving margin diversification",
+          "Strong OCF (~$125B) returning 80-100% of FCF via buybacks"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "GenAI / ChatGPT threatens Search query volume and ad click-through rates",
+            "rebuttal": "Ecosystem (Chrome, Android, YouTube, Maps) + proprietary data + enterprise Cloud switching costs remain deep"
+          },
+          {
+            "bear_case": "Antitrust rulings on Apple default search deal ($15B+/yr) & elevated $75B AI CapEx",
+            "rebuttal": "Rising depreciation is real watch item; TAC growing slower than revenue supports core margin resilience"
+          }
+        ],
+        "trust": [
+          "Two-sided scale & network effect across Search, YouTube, Android, Chrome",
+          "Enterprise Cloud growth and high switching costs",
+          "High-margin core ad cash machine funding buybacks"
+        ],
+        "worry": [
+          "AI-generated answers cannibalizing ad click-through (dodged in Q1 2025 call)",
+          "CapEx surge ($22B -> $52.5B -> $75B) pushing up future depreciation",
+          "US/EU antitrust remedies on Search & AdTech"
+        ],
+        "watch": [
+          "Paid clicks & CPC trends as AI Overviews expand",
+          "Google Cloud revenue growth and operating margin expansion",
+          "CapEx intensity vs FCF conversion"
+        ]
+      },
+      "research_notes_md": "## Notes/Questions\n\n### Notes\n\n### Questions\n\n- Impact of AI-generated answers on ad click-through?\n  - dodged question in Q1 2025 earnings call\n\n---\n\n## Company Overview\n\n### Business Model & Segments\n\n#### Google Service\n\n- Search, youtube, maps, Chrome, Android, etc\n- \\~90% of total revenue (mostly from ads)\n\n#### Google Cloud\n\n- 12% revenue in 2024\n\n#### Other Bets\n\n- Waymo, Verily Calico, etc\n- moonshot ventures\n- only 0.5% of revenue\n\n### Revenue Breakdown\n\n- Primary driver is advertising\n- Segments:\n  - Google Search (56% of total Rev)\n  - Youtube Ads (10.3% of total Rev)\n  - Google Network (8.7% of total Rev)\n    - Adsense/AdMob\n  - Google Subscriptions, Platform & Devices (11.5%)\n    - Play Store commissions, Youtube Premium, Cloud fees, hardware saes\n  - Google Cloud (12.4%)\n    - second largest and fastest growing\n  - Other Bets (0.5%)\n- Geography:\n  - 53% international\n\n### Key Milestones & History\n\n## Industry & Market\n\n### Market Size & Growth Rate\n\n#### Porter’s Five Forces\n\n1. Threat of New Entrants - Low to Moderate\n   1. chatGPT\n2. Bargaining Power of Suppliers - Low\n   1. Apple paid \\$15B+ annually to remain default search on Safari\n3. Bargaining Power of Customers - Moderate\n   1. advertisers, users, enterprises\n4. Threat of Substitutes - Moderate to High\n   1. chatgpt, Tiktok, Netflix\n5. Rivalry among existing Competitors - Moderate\n   1. Big Tech oligopoly\n\n#### Digital Advertising\n\n- Global ad spend - \\$1.1T in 2024 (up 7.3% YOY)\n  - projected to continue growing at high single digit\n  - driver: penetration into emerging markets, growth of e-commerce, shift of budget from TV to online platforms\n- Search ad - Google share about 91%\n- around 30% of global digital ad revenue\n\n#### Cloud Computing\n\n- 2023 global cloud infra market - \\$200-250B\n  - growing 20-25% per year\n- Major players: AWS (32%) , MS Azure (23%), and Google cloud (10%)\n- Google Cloud’s 28% yoy growth in Q1 2025 outpaced overall Alphabet growth\n\n#### Consumer Device & App\n\n- Android \\~71% global smartphones\n\n### Market Trends\n\n- GenAI\n- More Privacy\n  - Apple App Tracking Transparency\n  - topics API instead of 3rd party cookies phasing out by 2025\n- Short-form video\n- cloud adoption\n\n### Regulatory Environment\n\n- Antitrust\n  - monopoly through default search deals with Apple\n  - might have to break up ads business\n- Privacy\n  - EU’s GDPR and CA’s CCPA\n- Content Moderation\n  - more transparency with algorithm\n- Pillar Two Global minimum tax of 15%\n\n## Competitive Landscape\n\n### Key Competitors\n\n- Meta\n  - competes with Youtube for ad revenue but no competition for search ad\n- Amazon\n  - digital ad competition\n  - AWS vs Google Cloud\n  - Echo vs Google Home\n  - Twitch/Prime Video vs Youtube\n- Microsoft\n  - Bing vs Google\n  - Azure vs Google Cloud\n  - Office vs Google Workspace\n- Apple\n  - “coopetitor”\n  - smartphones, browser, maps competitions\n\n### Product Comparison\n\n### Market Share\n\nSearch Engine\n\n- 90%\n\nBrowser\n\n- 64-65% Chrome for both desktop and mobile browser\n- Safari has 19%\n\nDigital Ad\n\n- 30-33% of global digital ad spend\n- Meta around \\~20%, Amazon around \\~7-8%\n\nCloud\n\n- 3rd player with 10%\n\nMobile\n\n- leader with 71%\n\n### Consolidation & M&A\n\n## Moat & Competitive Advantages\n\n### Moat\n\n#### Scale and Network effects\n\n- both user and advertisers benefit\n\n#### Data & AI Dominance\n\n- data feeds AI/deep learning\n\n#### Brand\n\n- just “google” it → not much loyalty tho. Ppl just want answers\n\n#### Ecosystem\n\n- devices - browsers- app - cloud\n\n#### Switching Costs\n\n- advertisers reluctant to change\n- Cloud enterprises also reluctant to change\n\n## Management & Corporate Governance\n\n### Leadership Background\n\n### Capital Allocation & Shareholder Returns\n\n- CAPEX\n  - \\$22B in 202, \\$52.5B in 2024, \\$75B in 2025\n\n### Management Compensation\n\n- CEO receives stock grant increasing every 3 years\n\n### Management vs Institutional Ownership\n\n- Larry Page and Sergey Brin own 87.4% of class B (52.1% voting power)\n- over 60% of class A held by institutions\n\n#### Any Hedge Fund Transactions\n\n### Insider Trades\n\n## Financial Analysis\n\n### Revenue & Earnings Growth\n\n### Cost Structure\n\n- Operating Margin 32% in 2024\n- Traffic Acquisition Cost (TAC)\n  - payments made to partners to acquire traffic\n  - i.e. fees to Apple for default search\n  - around 20% of ad revenue\n  - if they can get more traffic with same TAC → improve margin\n  - has been growing slower than revenue\n- Other cost of revenue\n  - data center cost, content acquisition, manufacturing costs, depreciation from CAPEX\n  - gross margin historically around 55-60%\n- OPEX\n  - R&D\n    - wages for engineers and development of new products\n    - around 12% of rev\n  - Sales & Marketing\n    - advertising, sales commissions\n    - around 7.3% of rev\n  - G&A\n    - around 4.2% of rev\n    - corporate functions, legal, accounting, severance charges\n- With high CAPEX, future depreciation expense will increase\n\n### Balance Sheet\n\n### Cash Flow Generation\n\n- OCF around \\$125B\n- \\$75B CAPEX planned in 2025\n- returning 80-100% of FCF through buybacks\n\n### Key Ratios\n\n## Valuation\n\n### Intrinsic Valuation\n\n### Relative Valuation\n\n### Margin of Safety\n\n### Bear/Mid/Bull Case\n\n## Growth Catalysts & Opportunities\n\n## Risk Analysis\n\n## Conclusion & Investment Thesis\n\n### Overall Assessment\n\n### Investment Thesis\n\n#### 3 Main Reasons:\n\n#### 3 Main Short Thesis:\n\n#1 Reason\n\n- Rebuttal\n\n#2 Reason\n\n- Rebuttal\n\n#3 Reason\n\n- Rebuttal\n\n### Action Plan\n\n### Trust/Worry/Watch\n\n#### Trust (3 Main Convictions):\n\n#### Worry (3 Main Risks):\n\n#### Watch (3 Key Monitoring Triggers):",
+      "todos": [
+        {
+          "title": "Verify impact of AI Overviews on commercial search click-through rate",
+          "is_done": false,
+          "category": "Business"
+        },
+        {
+          "title": "Model future depreciation step-up from $75B CapEx plan",
+          "is_done": false,
+          "category": "Financials"
+        },
+        {
+          "title": "Track DOJ antitrust remedy timeline & Apple default search deal",
+          "is_done": false,
+          "category": "Regulatory"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Impact of AI-generated answers on ad click-through?",
+          "status": "dodged",
+          "latest_answer": "dodged question in Q1 2025 earnings call",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 3.0,
+      "notion_url": "https://app.notion.com/p/1ed4ebb3b2e480ae959fd30989f9d54b",
+      "updated_at": "2026-12-13T02:00:41.376821+00:00"
+    },
+    {
+      "ticker": "ITRN",
+      "name": "Ituran",
+      "status": "In Research",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "Telematics",
+      "country": "Israel",
+      "tags": [
+        "SmallCap"
+      ],
+      "one_liner": "car GPS service",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "- [x] 20-F\n- [ ] Last 4 10-Q + Earnings Call\n- [ ] Industry Research\n- [ ] Peer Research\n\n## Notes/Questions\n\n### Notes\n\n- Research about:\n  - auto insurance trends:\n    - UBI\n  - auto finance industry\n  - How likely to expand OEM deals\n  - Regulationary shift to more mandates about anti-theft\n  - does higher interest rates led to increase in adoption for Ituran system?\n  - 95% of new cars expected to be connected by 2030 - what does this mean?\n    - US already 91% connected in 2020\n    - APAC and LA were 51% and 37%\n  - What if new cars come with built-in OEM connectivity?\n  - Smartphone-based telematics\n\n### Questions\n\n- Can big players come in and replace telematics with phones, etc?\n\n---\n\n## Company Overview\n\n### Business Model & Segments\n\n#### Telematics Services (72%)\n\n- Stolen Vehicle Recovery Services\n  - Sell to: for insurance co, car manufacturers and customers\n  - Why needed: Israel insurance companies either mandate SVRs or offer premium discount\n  - How it works:\n    - notify government official once vehicle is found\n    - securing radio frequencies is key - licensed and renewed periodically with gov agency\n    - have central base sites to provide communications to devices\n    - have private enforcement unit to work with police and recover cars\n    - can immobilize vehicles remotely from control center\n  - 3 main components:\n    - telematics end unit installed\n    - network of base stations\n    - 24 hour manned control center\n- Fleet Management Services\n  - corporate/individual customers manage vehicles real time for operating efficiency\n- Value-added Services\n  - locator services to protect valuable vehicles\n  - 24 on demand navigation guidance\n  - “Connected Car”: telematics device, mobile app, and interface on car screen for preemptive alerts\n- Usage Based Insurance (UBI)\n  - insurance co use driver behavior data for custom pricing\n- Auto-Financing\n  - finance firms want to ensure they have data on driver behavior and car location\n- historical churn rate of 3% per month\n\n#### Telematics Products (28%)\n\n- most subscribers have at least one product installed\n- driver = growth of subscriber base\n- How it works:\n  - GPS: network based and don’t need base station\n  - terrestial network: one-way signal from vehicle to base station\n    - automatically alert control center when stolen\n- Manufactured in Israel and China\n\n### Revenue Breakdown\n\n- Subscription revenue from telematics services + sale/lease of telematics products\n- Services - 72%\n- Products - 28%\n- Geography\n  - Israel\n    - only market with almost monopoly in SVR (other countries are highly fragmented)\n  - Brazil\n  - US\n    - mostly car dealerships\n  - LATAM\n\n### Key Milestones & History\n\n## Industry & Market\n\n### Market Size & Growth Rate\n\n#### Porter’s Five Forces\n\n### Market Trends\n\n### Regulatory Environment\n\n## Competitive Landscape\n\n### Key Competitors\n\n### Product Comparison\n\n### Market Share\n\n### Consolidation & M&A\n\n## Moat & Competitive Advantages\n\n### Moat\n\n## Management & Corporate Governance\n\n### Leadership Background\n\n### Capital Allocation & Shareholder Returns\n\n### Management Compensation\n\n- Mix of profit after tax + share outperformance vs Russell bonus\n\n### Management vs Institutional Ownership\n\n#### Any Hedge Fund Transactions\n\n### Insider Trades\n\n## Financial Analysis\n\n### Revenue & Earnings Growth\n\n### Cost Structure\n\n- COGS\n- R&D\n  - upgrading service infra and improving fleet management applications\n- Sales\n- G&A\n\n### Balance Sheet\n\n### Cash Flow Generation\n\n### Key Ratios\n\n## Valuation\n\n### Intrinsic Valuation\n\n### Relative Valuation\n\n### Margin of Safety\n\n### Bear/Mid/Bull Case\n\n## Growth Catalysts & Opportunities\n\n## Risk Analysis\n\n- Relying on three main suppliers (one is sub)\n- defined as “monopoly” in Israel - can’t do predatory pricing\n- frequency licenses are “secondary” - which means have to accommodate if gov give other cellular operator “primary” license\n- most base sites in Israel and Brazil operating without local building permits\n  - could result in fines/demolition of base sites\n  - in Brazil, most service providers don’t get permits\n    - most equipment in sub-leased sites already used by other service providers\n\n## Conclusion & Investment Thesis\n\n### Overall Assessment\n\n### Investment Thesis\n\n#### 3 Main Reasons:\n\n#### 3 Main Short Thesis:\n\n#1 Reason\n\n- Rebuttal\n\n#2 Reason\n\n- Rebuttal\n\n#3 Reason\n\n- Rebuttal\n\n### Action Plan\n\n### Trust/Worry/Watch\n\n#### Trust (3 Main Convictions):\n\n#### Worry (3 Main Risks):\n\n#### Watch (3 Key Monitoring Triggers):",
+      "todos": [],
+      "questions": [
+        {
+          "question": "Can big players come in and replace telematics with phones, etc?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 3.0,
+      "notion_url": "https://app.notion.com/p/1ee4ebb3b2e48020a617ec7d9345a67a",
+      "updated_at": "2026-12-13T02:00:41.376855+00:00"
+    },
+    {
+      "ticker": "TGLS",
+      "name": "Tecnoglass",
+      "status": "In Research",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "Construction",
+      "country": "US",
+      "tags": [
+        "SmallCap"
+      ],
+      "one_liner": "architectural glass",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [
+          "Vertically integrated architectural glass manufacturing in Colombia with structural cost advantage",
+          "Strong US residential/commercial demand especially in hurricane-impact glass (Florida & Southeast)",
+          "High operating margins and ROIC relative to traditional building-products peers"
+        ],
+        "short_thesis": [
+          {
+            "bear_case": "Governance/related-party concerns raised in past short reports and housing cyclicality",
+            "rebuttal": "Need to verify governance remediation and balance sheet cash conversion against reported earnings"
+          }
+        ],
+        "trust": [
+          "Low-cost vertically integrated manufacturing footprint",
+          "High-margin impact-resistant architectural glass niche"
+        ],
+        "worry": [
+          "US commercial/residential construction cycle slowdown",
+          "Tariff / FX / Colombia political risk",
+          "Historical short-report governance allegations"
+        ],
+        "watch": [
+          "Gross margin & cash flow conversion vs net income",
+          "US backlog growth and single-family residential orders",
+          "Tariff or trade policy updates affecting Colombian imports"
+        ]
+      },
+      "research_notes_md": "## Research Focus\n- Architectural glass leader (Tecnoglass, NYSE: TGLS).\n- Core areas to verify: structural cost leadership durability, margin sustainability post-CapEx expansion, and objective review of past short-seller report claims.",
+      "todos": [
+        {
+          "title": "Verify why competitors cannot copy Colombia-based cost leadership",
+          "is_done": false,
+          "category": "Moat"
+        },
+        {
+          "title": "Deep dive on margin improvement drivers and prior-year CapEx impact",
+          "is_done": false,
+          "category": "Financials"
+        },
+        {
+          "title": "Review historical short-seller reports (two periods) and verify validity",
+          "is_done": false,
+          "category": "Risk"
+        }
+      ],
+      "questions": [
+        {
+          "question": "Cost leadership: why can't US architectural glass competitors copy Tecnoglass's cost structure?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "What are the direct drivers of margin expansion, and how much came from prior-year CapEx?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        },
+        {
+          "question": "Are the claims from the two historical short reports valid or resolved?",
+          "status": "open",
+          "latest_answer": "",
+          "source_quarter": ""
+        }
+      ],
+      "target_price": null,
+      "target_weight_pct": 3.0,
+      "notion_url": "https://app.notion.com/p/2b24ebb3b2e48079bc4ac93345bbf401",
+      "updated_at": "2026-12-13T02:00:41.376858+00:00"
+    },
+    {
+      "ticker": "ADBE",
+      "name": "Adobe",
+      "status": "Not started",
+      "research_priority": 5,
+      "circle_of_competence": 5,
+      "industry": "Tech",
+      "country": "US",
+      "tags": [
+        "Quality"
+      ],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480f39742e755fb04b332",
+      "updated_at": "2026-12-13T02:00:41.376862+00:00"
+    },
+    {
+      "ticker": "BBW",
+      "name": "Build-A-Bear",
+      "status": "Not started",
+      "research_priority": 5,
+      "circle_of_competence": 4,
+      "industry": "Retail",
+      "country": "US",
+      "tags": [],
+      "one_liner": "custom teddy bear",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1734ebb3b2e480a2a6c5ce3b5e68027c",
+      "updated_at": "2026-12-13T02:00:41.376867+00:00"
+    },
+    {
+      "ticker": "EVVTY",
+      "name": "Evolution AB",
+      "status": "Not started",
+      "research_priority": 5,
+      "circle_of_competence": 3,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/34ba015b162440aa9b77a6dd535da966",
+      "updated_at": "2026-12-13T02:00:41.376871+00:00"
+    },
+    {
+      "ticker": "EWCZ",
+      "name": "European Wax Center",
+      "status": "Not started",
+      "research_priority": 5,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "wax center",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1894ebb3b2e48080932ce2d5a1d2f58a",
+      "updated_at": "2026-12-13T02:00:41.376869+00:00"
+    },
+    {
+      "ticker": "LULU",
+      "name": "Lululemon",
+      "status": "Not started",
+      "research_priority": 5,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/14b4ebb3b2e48074ac5be2ae96d32c73",
+      "updated_at": "2026-12-13T02:00:41.376873+00:00"
+    },
+    {
+      "ticker": "XYZ",
+      "name": "Block",
+      "status": "Not started",
+      "research_priority": 5,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1574ebb3b2e4809582b4e4b91027f5ac",
+      "updated_at": "2026-12-13T02:00:41.376864+00:00"
+    },
+    {
+      "ticker": "ABNB",
+      "name": "Airbnb",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480aca4a4d3414197d88d",
+      "updated_at": "2026-12-13T02:00:41.376879+00:00"
+    },
+    {
+      "ticker": "ASO",
+      "name": "Academy Sports",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4804b99f6d09e81e45b20",
+      "updated_at": "2026-12-13T02:00:41.376875+00:00"
+    },
+    {
+      "ticker": "BLBD",
+      "name": "Blue Bird Corp",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Electric school bus",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1594ebb3b2e480558309e931cf657831",
+      "updated_at": "2026-12-13T02:00:41.376881+00:00"
+    },
+    {
+      "ticker": "CROX",
+      "name": "Crocs",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/f4c9c7ee26284787a1ef07128a54ae19",
+      "updated_at": "2026-12-13T02:00:41.376883+00:00"
+    },
+    {
+      "ticker": "DKS",
+      "name": "Dicks",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1574ebb3b2e480f5b9a4e761c7f5bf2a",
+      "updated_at": "2026-12-13T02:00:41.376885+00:00"
+    },
+    {
+      "ticker": "DPZ",
+      "name": "Dominos",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "Restaurant",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1734ebb3b2e4804d9a61c5b0e9ac2484",
+      "updated_at": "2026-12-13T02:00:41.376887+00:00"
+    },
+    {
+      "ticker": "EFX",
+      "name": "Equifax",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "professional services",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480bc822ac494755924ae",
+      "updated_at": "2026-12-13T02:00:41.376890+00:00"
+    },
+    {
+      "ticker": "ETSY",
+      "name": "Etsy",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4801db466f00fafc68107",
+      "updated_at": "2026-12-13T02:00:41.376892+00:00"
+    },
+    {
+      "ticker": "GOLF",
+      "name": "Acushnet Holdings",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Teitleist",
+      "reference_links": "https://gall.dcinside.com/mgallery/board/view/?id=buffett&no=2725&page=6",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480f0900ddf0e123be67b",
+      "updated_at": "2026-12-13T02:00:41.376877+00:00"
+    },
+    {
+      "ticker": "GRMN",
+      "name": "Garmin",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "Consumer Goods",
+      "country": "US",
+      "tags": [
+        "Quality"
+      ],
+      "one_liner": "golf watch",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1f54ebb3b2e48062bec1d1f7fe69b466",
+      "updated_at": "2026-12-13T02:00:41.376895+00:00"
+    },
+    {
+      "ticker": "HAS",
+      "name": "Hasbro",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4804eb196c8527258bbd1",
+      "updated_at": "2026-12-13T02:00:41.376899+00:00"
+    },
+    {
+      "ticker": "HRB",
+      "name": "H&R Block",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480a494c8dc224f536332",
+      "updated_at": "2026-12-13T02:00:41.376897+00:00"
+    },
+    {
+      "ticker": "INTU",
+      "name": "Intuit",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1734ebb3b2e480b0bf92d43c5f87cb2f",
+      "updated_at": "2026-12-13T02:00:41.376901+00:00"
+    },
+    {
+      "ticker": "LOGI",
+      "name": "Logitech",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480769377f2b842875377",
+      "updated_at": "2026-12-13T02:00:41.376903+00:00"
+    },
+    {
+      "ticker": "MSCI",
+      "name": "MSCI",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "finance, ESG",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480d3a55ff6f8ff73bfb2",
+      "updated_at": "2026-12-13T02:00:41.376905+00:00"
+    },
+    {
+      "ticker": "NFLX",
+      "name": "Netflix",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/f27587492c6b458ba1c6976c2fcf178d",
+      "updated_at": "2026-12-13T02:00:41.376907+00:00"
+    },
+    {
+      "ticker": "NKE",
+      "name": "Nike",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/d721496506b24406bb10945e3275488f",
+      "updated_at": "2026-12-13T02:00:41.376910+00:00"
+    },
+    {
+      "ticker": "PLNT",
+      "name": "Planet Fitness",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4809582aafb6a5b4ec0f4",
+      "updated_at": "2026-12-13T02:00:41.376913+00:00"
+    },
+    {
+      "ticker": "UMG",
+      "name": "Universal Music Group",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480d0b053cadfb4d5f19c",
+      "updated_at": "2026-12-13T02:00:41.376915+00:00"
+    },
+    {
+      "ticker": "WSM",
+      "name": "Williams-Sonoma",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/64559c823a134f318ffeed20f856ac5a",
+      "updated_at": "2026-12-13T02:00:41.376917+00:00"
+    },
+    {
+      "ticker": "XPEL",
+      "name": "XPEL",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 3,
+      "industry": "Automotive Secondary",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Window tint",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/2774ebb3b2e480eb8346fadb5cc41312",
+      "updated_at": "2026-12-13T02:00:41.376919+00:00"
+    },
+    {
+      "ticker": "YETI",
+      "name": "YETI",
+      "status": "Not started",
+      "research_priority": 4,
+      "circle_of_competence": 4,
+      "industry": "Consumer Goods",
+      "country": "US",
+      "tags": [
+        "Value"
+      ],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1f24ebb3b2e480c4a1b6f35ad572310b",
+      "updated_at": "2026-12-13T02:00:41.376923+00:00"
+    },
+    {
+      "ticker": "BJ",
+      "name": "BJ’s Wholesale Club",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480a1b30ccf0cea3d48c7",
+      "updated_at": "2026-12-13T02:00:41.376925+00:00"
+    },
+    {
+      "ticker": "BMBL",
+      "name": "Bumble",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1594ebb3b2e480f4a315ec4a17a4d167",
+      "updated_at": "2026-12-13T02:00:41.376927+00:00"
+    },
+    {
+      "ticker": "LSEG",
+      "name": "LSEG",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "ESG 평가기관",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480e29be9d2d351a1c651",
+      "updated_at": "2026-12-13T02:00:41.376929+00:00"
+    },
+    {
+      "ticker": "NVR",
+      "name": "NVR Inc",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": 3,
+      "industry": "Real Estate",
+      "country": "US",
+      "tags": [
+        "Quality"
+      ],
+      "one_liner": "home builder",
+      "reference_links": "https://intrinsicinvesting.com/2021/01/28/nvr-a-homebuilder-with-a-unique-business-model-and-culture/#:~:text=Rather than do homebuilding and land development,clear demand to build on the land.\n\nhttps://kairosresearch.substack.com/p/nvr",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1f54ebb3b2e48063828ee86472a5646f",
+      "updated_at": "2026-12-13T02:00:41.376932+00:00"
+    },
+    {
+      "ticker": "ORLY",
+      "name": "O’Reilly Automotive",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48074b116ebf345303277",
+      "updated_at": "2026-12-13T02:00:41.376934+00:00"
+    },
+    {
+      "ticker": "SNA",
+      "name": "Snap-on",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": 3,
+      "industry": "Consumer Goods",
+      "country": "US",
+      "tags": [
+        "Quality"
+      ],
+      "one_liner": "auto repair equipment",
+      "reference_links": "https://seekingalpha.com/article/4769745-snap-on-still-an-incredible-company-even-after-decades-of-success#scroll_comments",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1f54ebb3b2e48017ab3ed2ec251d3281",
+      "updated_at": "2026-12-13T02:00:41.376939+00:00"
+    },
+    {
+      "ticker": "SPGI",
+      "name": "S&P Global",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480baa383c8e76260a987",
+      "updated_at": "2026-12-13T02:00:41.376936+00:00"
+    },
+    {
+      "ticker": "TXRH",
+      "name": "Texas Roadhouse",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": 5,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4803cbb0fc0bdf1cf87b8",
+      "updated_at": "2026-12-13T02:00:41.376941+00:00"
+    },
+    {
+      "ticker": "WYNN",
+      "name": "Wynn",
+      "status": "Not started",
+      "research_priority": 3,
+      "circle_of_competence": 3,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480909fdeed76acb04615",
+      "updated_at": "2026-12-13T02:00:41.376943+00:00"
+    },
+    {
+      "ticker": "AMBP",
+      "name": "Ardagh Metal Packaging SA",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "metal packaging",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4804dbfcfcb9ff62df15c",
+      "updated_at": "2026-12-13T02:00:41.376947+00:00"
+    },
+    {
+      "ticker": "ATG",
+      "name": "Auction Technology Group",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "UK",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "https://valueinvestorsclub.com/idea/Auction_Technology_Group/2380864840",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480bdb639db8e941c3184",
+      "updated_at": "2026-12-13T02:00:41.376949+00:00"
+    },
+    {
+      "ticker": "BALL",
+      "name": "Ball Corp",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Aluminum can",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480a39618e39b17efc13f",
+      "updated_at": "2026-12-13T02:00:41.376951+00:00"
+    },
+    {
+      "ticker": "BKNG",
+      "name": "Booking Holdings",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480939ff2cc03344e554d",
+      "updated_at": "2026-12-13T02:00:41.376955+00:00"
+    },
+    {
+      "ticker": "BOO",
+      "name": "Boohoo",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "clothing",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4802b83f8e96aebe955d3",
+      "updated_at": "2026-12-13T02:00:41.376953+00:00"
+    },
+    {
+      "ticker": "CARD",
+      "name": "Card Factory",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "British gift letter card",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4809cb677d28e2db28b5f",
+      "updated_at": "2026-12-13T02:00:41.376959+00:00"
+    },
+    {
+      "ticker": "CBOX",
+      "name": "Cakebox",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480debb7cfc51149e37f7",
+      "updated_at": "2026-12-13T02:00:41.376957+00:00"
+    },
+    {
+      "ticker": "CNSWF",
+      "name": "Constellation Software",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4802f8f02dcbd8bc274b7",
+      "updated_at": "2026-12-13T02:00:41.376964+00:00"
+    },
+    {
+      "ticker": "COLM",
+      "name": "Columbia",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48002a7c5e6e7306b0dda",
+      "updated_at": "2026-12-13T02:00:41.376962+00:00"
+    },
+    {
+      "ticker": "COST",
+      "name": "Costco",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480b6a557d3e931337413",
+      "updated_at": "2026-12-13T02:00:41.376968+00:00"
+    },
+    {
+      "ticker": "CPRT",
+      "name": "Copart",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/6e9d431149b249419b0cbe3c99e93ba5",
+      "updated_at": "2026-12-13T02:00:41.376966+00:00"
+    },
+    {
+      "ticker": "CSV",
+      "name": "Carriage Services Inc",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "funeral home",
+      "reference_links": "https://valueinvestorsclub.com/idea/CARRIAGE_SERVICES_INC/1270409761",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480579451c304689ed080",
+      "updated_at": "2026-12-13T02:00:41.376961+00:00"
+    },
+    {
+      "ticker": "DAR",
+      "name": "Darling Ingredients",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "meat rendering",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4804ab858e0af72c0ad3c",
+      "updated_at": "2026-12-13T02:00:41.376970+00:00"
+    },
+    {
+      "ticker": "DBX",
+      "name": "Dropbox",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4808bab3bdd78ca7b2874",
+      "updated_at": "2026-12-13T02:00:41.376972+00:00"
+    },
+    {
+      "ticker": "FIZZ",
+      "name": "National Beverage",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480cbb12ae76405c1258f",
+      "updated_at": "2026-12-13T02:00:41.376987+00:00"
+    },
+    {
+      "ticker": "FUN",
+      "name": "Six Flags",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48006b458f6b6ee11dd46",
+      "updated_at": "2026-12-13T02:00:41.377022+00:00"
+    },
+    {
+      "ticker": "GIII",
+      "name": "G-III Apparel Group",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "apparel",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480209797f6c587917ab5",
+      "updated_at": "2026-12-13T02:00:41.376974+00:00"
+    },
+    {
+      "ticker": "HIBB",
+      "name": "Hibbett Sports",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "apparel",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480e786ebc4837c4819cb",
+      "updated_at": "2026-12-13T02:00:41.376977+00:00"
+    },
+    {
+      "ticker": "IRBT",
+      "name": "iRobot",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480598dc0c35af3d96121",
+      "updated_at": "2026-12-13T02:00:41.376979+00:00"
+    },
+    {
+      "ticker": "KAMBI",
+      "name": "Kambi",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Sportsbook tech",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48092bbb9e5f70b423057",
+      "updated_at": "2026-12-13T02:00:41.376981+00:00"
+    },
+    {
+      "ticker": "LEVI",
+      "name": "Levi Strauss (Levi’s)",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4806db1aaea83aad18212",
+      "updated_at": "2026-12-13T02:00:41.376983+00:00"
+    },
+    {
+      "ticker": "MLKN",
+      "name": "MillerKnoll",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Herman miller chair",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480708c72fbdb62802824",
+      "updated_at": "2026-12-13T02:00:41.376985+00:00"
+    },
+    {
+      "ticker": "NGVC",
+      "name": "Natural Grocers by Vitamin Cottage",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Grocery",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e4805b8072d8a57dd1caf9",
+      "updated_at": "2026-12-13T02:00:41.376989+00:00"
+    },
+    {
+      "ticker": "OTIS",
+      "name": "Otis Worldwide",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "elevator and escalator",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480219d23c2510c7e5476",
+      "updated_at": "2026-12-13T02:00:41.376991+00:00"
+    },
+    {
+      "ticker": "RLDCF",
+      "name": "Roland Corporation",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/b7d87e51f27e4d4fad21544ffd9b732c",
+      "updated_at": "2026-12-13T02:00:41.376993+00:00"
+    },
+    {
+      "ticker": "ROL",
+      "name": "Rollins",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "pest service",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480558132c9d82f40df43",
+      "updated_at": "2026-12-13T02:00:41.376995+00:00"
+    },
+    {
+      "ticker": "SCI",
+      "name": "Service Corporation International",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "funeral",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480cf8cabfd28ec8a4472",
+      "updated_at": "2026-12-13T02:00:41.376998+00:00"
+    },
+    {
+      "ticker": "SFM",
+      "name": "Sprouts Farmers Market",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480059d03c781c0912d13",
+      "updated_at": "2026-12-13T02:00:41.377026+00:00"
+    },
+    {
+      "ticker": "SHYF",
+      "name": "Shyft Group",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "truck assembly",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480df8fc1c63f0df4d590",
+      "updated_at": "2026-12-13T02:00:41.377019+00:00"
+    },
+    {
+      "ticker": "SMSOF",
+      "name": "Samsonite",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1734ebb3b2e480ecb0d7e1a3295cbbaa",
+      "updated_at": "2026-12-13T02:00:41.376997+00:00"
+    },
+    {
+      "ticker": "SPWH",
+      "name": "Sportsmans",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48020a772daec9d474a9d",
+      "updated_at": "2026-12-13T02:00:41.377024+00:00"
+    },
+    {
+      "ticker": "TOITF",
+      "name": "Topicus",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Constellation software of EU",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e480c3bd9df38f75a4e62d",
+      "updated_at": "2026-12-13T02:00:41.377030+00:00"
+    },
+    {
+      "ticker": "TXN",
+      "name": "Texas Instruments",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/44f6505591444897b32000da9ace8929",
+      "updated_at": "2026-12-13T02:00:41.377028+00:00"
+    },
+    {
+      "ticker": "VFC",
+      "name": "VF Corporation",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "Vans, North Face",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48093ba23c0d180118b89",
+      "updated_at": "2026-12-13T02:00:41.377032+00:00"
+    },
+    {
+      "ticker": "VOXR",
+      "name": "Vox Royalty",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "광산 로열티",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48096b704ca612dcf2317",
+      "updated_at": "2026-12-13T02:00:41.377035+00:00"
+    },
+    {
+      "ticker": "WOSGF",
+      "name": "Watches of Switzerland",
+      "status": "Not started",
+      "research_priority": null,
+      "circle_of_competence": null,
+      "industry": "",
+      "country": "US",
+      "tags": [],
+      "one_liner": "",
+      "reference_links": "",
+      "thesis_json": {
+        "main_reasons": [],
+        "short_thesis": [],
+        "trust": [],
+        "worry": [],
+        "watch": []
+      },
+      "research_notes_md": "",
+      "todos": [],
+      "questions": [],
+      "target_price": null,
+      "target_weight_pct": null,
+      "notion_url": "https://app.notion.com/p/1204ebb3b2e48048b01dd1347d1af773",
+      "updated_at": "2026-12-13T02:00:41.377037+00:00"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+name: Daily Market, Filing & Brokerage Sync
+
+on:
+  schedule:
+    # Mon-Fri 22:30 UTC (after US market close, CT 16:30 / 17:30)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r workers/requirements.txt
+      - name: Run daily market & filing sync
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          FUNDAMENTALS_PROVIDER: ${{ secrets.FUNDAMENTALS_PROVIDER }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python workers/sync_all.py active
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install SnapTrade sync deps
+        run: npm ci
+      - name: Run daily Fidelity SnapTrade sync
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SNAPTRADE_CLIENT_ID: ${{ secrets.SNAPTRADE_CLIENT_ID }}
+          SNAPTRADE_CONSUMER_KEY: ${{ secrets.SNAPTRADE_CONSUMER_KEY }}
+        run: node workers/sync_snaptrade.mjs
