@@ -4,6 +4,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Tamin Stock OS | 개인 투자 대시보드",
   description: "보유종목, 관심종목, 투자논거, 분기 10-Q/어닝콜 추적 대시보드",
+  appleWebApp: {
+    capable: true,
+    title: "Tamin Stock OS",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 const THEME_INIT_SCRIPT = `

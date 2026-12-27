@@ -19,6 +19,7 @@ import {
   Download,
   RefreshCw,
   RotateCcw,
+  Archive,
 } from "lucide-react";
 import {
   FilterOperator,
@@ -39,6 +40,22 @@ export interface SavedScreenRow {
   name: string;
   config_json: ScreenerConfig;
   updated_at?: string;
+}
+
+export interface ArchivedStockRow {
+  id: string;
+  ticker: string;
+  name: string;
+  exchange: string | null;
+  sector: string | null;
+  source_screen: string;
+  saved_price: number | null;
+  current_price?: number | null;
+  change_since_save_pct?: number | null;
+  saved_market_cap_m: number | null;
+  snapshot_json: Record<string, number | null>;
+  memo: string;
+  created_at: string;
 }
 
 const DEFAULT_CONFIG: ScreenerConfig = {
@@ -63,10 +80,12 @@ export function StockScreener({
   initialSavedScreens,
   availableSectors,
   initialUserStockStatus,
+  initialArchive = [],
 }: {
   initialSavedScreens: SavedScreenRow[];
   availableSectors: string[];
   initialUserStockStatus: Record<string, string>;
+  initialArchive?: ArchivedStockRow[];
 }) {
   const [savedScreens, setSavedScreens] =
     useState<SavedScreenRow[]>(initialSavedScreens);
@@ -95,6 +114,127 @@ export function StockScreener({
     Record<string, string>
   >(initialUserStockStatus);
   const [addingTicker, setAddingTicker] = useState<string | null>(null);
+
+  // Archive tracking
+  const [archiveItems, setArchiveItems] =
+    useState<ArchivedStockRow[]>(initialArchive);
+  const [showArchiveTab, setShowArchiveTab] = useState(false);
+  const [archivingTicker, setArchivingTicker] = useState<string | null>(null);
+  const [memoDrafts, setMemoDrafts] = useState<Record<string, string>>(() => {
+    const m: Record<string, string> = {};
+    for (const a of initialArchive) m[a.ticker] = a.memo || "";
+    return m;
+  });
+
+  const archivedTickerSet = useMemo(
+    () => new Set(archiveItems.map((a) => a.ticker.toUpperCase())),
+    [archiveItems]
+  );
+
+  const refreshArchive = useCallback(async () => {
+    try {
+      const res = await fetch("/api/screener/archive");
+      if (res.ok) {
+        const j = await res.json();
+        const list = (j.items ?? []) as ArchivedStockRow[];
+        setArchiveItems(list);
+        setMemoDrafts((prev) => {
+          const next = { ...prev };
+          for (const a of list) {
+            if (!(a.ticker in next)) next[a.ticker] = a.memo || "";
+          }
+          return next;
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  async function handleToggleArchive(row: Record<string, unknown>) {
+    const ticker = String(row.ticker ?? "").toUpperCase();
+    if (!ticker) return;
+    setArchivingTicker(ticker);
+    try {
+      if (archivedTickerSet.has(ticker)) {
+        const res = await fetch(
+          `/api/screener/archive?ticker=${encodeURIComponent(ticker)}`,
+          { method: "DELETE" }
+        );
+        if (res.ok) {
+          setArchiveItems((prev) => prev.filter((a) => a.ticker !== ticker));
+          showToast(`${ticker} 아카이브에서 제거했습니다.`);
+        }
+      } else {
+        const activeScreenName =
+          savedScreens.find((s) => s.id === activeSavedId)?.name || "직접 조건";
+        const snapshot: Record<string, number | null> = {
+          pe_ttm: row.pe_ttm != null ? Number(row.pe_ttm) : null,
+          forward_pe: row.forward_pe != null ? Number(row.forward_pe) : null,
+          fcf_yield: row.fcf_yield != null ? Number(row.fcf_yield) : null,
+          roic_5y_avg: row.roic_5y_avg != null ? Number(row.roic_5y_avg) : null,
+          operating_margin_5y_avg:
+            row.operating_margin_5y_avg != null
+              ? Number(row.operating_margin_5y_avg)
+              : null,
+          gross_margin: row.gross_margin != null ? Number(row.gross_margin) : null,
+          net_debt_to_ebitda:
+            row.net_debt_to_ebitda != null
+              ? Number(row.net_debt_to_ebitda)
+              : null,
+          ev_ebitda: row.ev_ebitda != null ? Number(row.ev_ebitda) : null,
+          piotroski_f: row.piotroski_f != null ? Number(row.piotroski_f) : null,
+        };
+        const res = await fetch("/api/screener/archive", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ticker,
+            name: String(row.name ?? ticker),
+            exchange: row.exchange ?? null,
+            sector: row.sector ?? null,
+            source_screen: activeScreenName,
+            saved_price: row.price != null ? Number(row.price) : null,
+            saved_market_cap_m:
+              row.market_cap_m != null ? Number(row.market_cap_m) : null,
+            snapshot_json: snapshot,
+          }),
+        });
+        if (res.ok) {
+          await refreshArchive();
+          showToast(`${ticker} 종목을 아카이브에 저장했습니다.`);
+        }
+      }
+    } finally {
+      setArchivingTicker(null);
+    }
+  }
+
+  async function handleSaveArchiveMemo(ticker: string) {
+    const memo = memoDrafts[ticker] ?? "";
+    const res = await fetch("/api/screener/archive", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticker, memo }),
+    });
+    if (res.ok) {
+      setArchiveItems((prev) =>
+        prev.map((a) => (a.ticker === ticker ? { ...a, memo } : a))
+      );
+      showToast(`${ticker} 메모 저장 완료`);
+    }
+  }
+
+  async function handleDeleteArchiveItem(ticker: string) {
+    const res = await fetch(
+      `/api/screener/archive?ticker=${encodeURIComponent(ticker)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) {
+      setArchiveItems((prev) => prev.filter((a) => a.ticker !== ticker));
+      showToast(`${ticker} 아카이브에서 삭제했습니다.`);
+    }
+  }
 
   // Filter Picker Modal
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -696,9 +836,12 @@ export function StockScreener({
             {SCREENER_VIEWS.map((v) => (
               <button
                 key={v.id}
-                onClick={() => setConfig((p) => ({ ...p, activeView: v.id }))}
+                onClick={() => {
+                  setShowArchiveTab(false);
+                  setConfig((p) => ({ ...p, activeView: v.id }));
+                }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  config.activeView === v.id
+                  !showArchiveTab && config.activeView === v.id
                     ? "bg-slate-900 dark:bg-slate-700 text-white"
                     : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }`}
@@ -706,6 +849,20 @@ export function StockScreener({
                 {v.label}
               </button>
             ))}
+            <button
+              onClick={() => {
+                setShowArchiveTab(true);
+                void refreshArchive();
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                showArchiveTab
+                  ? "bg-amber-500 text-slate-950"
+                  : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20"
+              }`}
+            >
+              <Archive className="w-3.5 h-3.5" />
+              아카이브 ({archiveItems.length})
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -758,6 +915,168 @@ export function StockScreener({
           </div>
         )}
 
+        {/* Archive View OR Screener Results Table */}
+        {showArchiveTab ? (
+          <div className="space-y-3">
+            {archiveItems.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                아카이브에 저장된 종목이 아직 없습니다. 스크리너 결과 행에서 &lsquo;저장&rsquo; 버튼을 눌러 후보 종목을 모아두세요.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="text-left py-2.5 pr-3 font-medium">종목</th>
+                      <th className="text-left py-2.5 px-2.5 font-medium">발굴 스크리너 · 저장일</th>
+                      <th className="text-right py-2.5 px-2.5 font-medium">저장가 → 현재가</th>
+                      <th className="text-right py-2.5 px-2.5 font-medium">시총</th>
+                      <th className="text-right py-2.5 px-2.5 font-medium">P/E</th>
+                      <th className="text-right py-2.5 px-2.5 font-medium">FCF Yield</th>
+                      <th className="text-right py-2.5 px-2.5 font-medium">5Y ROIC</th>
+                      <th className="text-left py-2.5 px-2.5 font-medium min-w-[180px]">메모</th>
+                      <th className="text-right py-2.5 pl-3 font-medium">바로가기</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {archiveItems.map((item) => {
+                      const snap = item.snapshot_json || {};
+                      const dbStatus = userStockStatus[item.ticker.toUpperCase()];
+                      const chg = item.change_since_save_pct;
+                      return (
+                        <tr
+                          key={item.ticker}
+                          className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/35"
+                        >
+                          <td className="py-2.5 pr-3">
+                            <div className="flex items-center gap-1.5">
+                              <Link
+                                href={`/charts?ticker=${encodeURIComponent(item.ticker)}&preset=${encodeURIComponent("4지표 비교")}`}
+                                className="font-bold text-slate-900 dark:text-white hover:text-emerald-500"
+                              >
+                                {item.ticker}
+                              </Link>
+                              {item.exchange && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                                  {item.exchange}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-500 truncate max-w-[180px]">
+                              {item.name}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-2.5 whitespace-nowrap">
+                            <div className="text-slate-800 dark:text-slate-200 font-medium">
+                              {item.source_screen || "직접 조건"}
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              {item.created_at?.slice(0, 10)}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums whitespace-nowrap">
+                            <div className="text-slate-900 dark:text-white">
+                              {formatScreenerValue(item.saved_price, "usd")} →{" "}
+                              {formatScreenerValue(
+                                item.current_price ?? item.saved_price,
+                                "usd"
+                              )}
+                            </div>
+                            {chg != null && (
+                              <div
+                                className={`text-[11px] font-semibold ${
+                                  chg >= 0
+                                    ? "text-emerald-600 dark:text-emerald-400"
+                                    : "text-rose-600 dark:text-rose-400"
+                                }`}
+                              >
+                                {chg >= 0 ? "+" : ""}
+                                {chg.toFixed(1)}%
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums whitespace-nowrap">
+                            {formatScreenerValue(item.saved_market_cap_m, "usd_m")}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums">
+                            {formatScreenerValue(snap.pe_ttm, "multiple")}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums">
+                            {formatScreenerValue(snap.fcf_yield, "pct")}
+                          </td>
+                          <td className="py-2.5 px-2.5 text-right tabular-nums">
+                            {formatScreenerValue(snap.roic_5y_avg, "pct")}
+                          </td>
+                          <td className="py-2.5 px-2.5">
+                            <input
+                              value={memoDrafts[item.ticker] ?? ""}
+                              onChange={(e) =>
+                                setMemoDrafts((prev) => ({
+                                  ...prev,
+                                  [item.ticker]: e.target.value,
+                                }))
+                              }
+                              onBlur={() => void handleSaveArchiveMemo(item.ticker)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.currentTarget.blur();
+                                }
+                              }}
+                              placeholder="메모 입력 후 Enter..."
+                              className="w-full rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] px-2 py-1 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                            />
+                          </td>
+                          <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
+                              <Link
+                                href={`/charts?ticker=${encodeURIComponent(item.ticker)}&preset=${encodeURIComponent("4지표 비교")}`}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-[11px] font-medium"
+                              >
+                                <LineChart className="w-3 h-3" />
+                                4지표
+                              </Link>
+                              {dbStatus ? (
+                                <Link
+                                  href={`/stocks/${encodeURIComponent(item.ticker)}`}
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-medium"
+                                >
+                                  노트
+                                </Link>
+                              ) : (
+                                <button
+                                  onClick={() =>
+                                    void handleQuickAddToWatchlist({
+                                      ticker: item.ticker,
+                                      name: item.name,
+                                      sector: item.sector,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium cursor-pointer"
+                                >
+                                  + 관심
+                                </button>
+                              )}
+                              <button
+                                onClick={() =>
+                                  void handleDeleteArchiveItem(item.ticker)
+                                }
+                                title="아카이브에서 삭제"
+                                className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        ) : (
+        <>
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -896,6 +1215,25 @@ export function StockScreener({
 
                       <td className="py-2.5 pl-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => void handleToggleArchive(r)}
+                            disabled={archivingTicker === ticker}
+                            title={
+                              archivedTickerSet.has(ticker.toUpperCase())
+                                ? "아카이브에서 제거"
+                                : "아카이브에 저장"
+                            }
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer transition-colors ${
+                              archivedTickerSet.has(ticker.toUpperCase())
+                                ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40"
+                                : "bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/15 hover:text-amber-600 dark:hover:text-amber-300 text-slate-600 dark:text-slate-300"
+                            }`}
+                          >
+                            <Archive className="w-3 h-3" />
+                            {archivedTickerSet.has(ticker.toUpperCase())
+                              ? "저장됨"
+                              : "저장"}
+                          </button>
                           <Link
                             href={`/charts?ticker=${encodeURIComponent(ticker)}&preset=${encodeURIComponent("4지표 비교")}`}
                             title="4지표 비교 차트 열기"
@@ -978,6 +1316,8 @@ export function StockScreener({
             </button>
           </div>
         </div>
+        </>
+        )}
       </div>
 
       {/* Add Filter Category Modal */}

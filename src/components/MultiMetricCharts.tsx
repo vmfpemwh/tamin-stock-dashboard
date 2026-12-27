@@ -248,7 +248,7 @@ export function MultiMetricCharts({
           def.unit === primaryUnit ? "left" : "right";
         const axis = m.axis ?? autoAxis;
         const color =
-          multiTicker && !multiMetric
+          multiTicker
             ? CHART_SERIES_COLORS[colorIdx % CHART_SERIES_COLORS.length]
             : m.color ??
               CHART_SERIES_COLORS[colorIdx % CHART_SERIES_COLORS.length];
@@ -347,14 +347,35 @@ export function MultiMetricCharts({
     setShowTickerDropdown(false);
   }
 
-  function replaceSingleTicker(sym: string) {
+  function toggleHoldingChip(sym: string) {
+    const upper = sym.toUpperCase();
+    setConfig((prev) => {
+      if (prev.tickers.includes(upper)) {
+        if (prev.tickers.length <= 1) {
+          showToast("최소 1개 종목은 유지해야 합니다. 다른 종목을 추가한 뒤 지울 수 있어요.");
+          return prev;
+        }
+        return { ...prev, tickers: prev.tickers.filter((t) => t !== upper) };
+      }
+      if (prev.tickers.length >= 6) {
+        showToast("최대 6개 종목까지 동시 비교할 수 있습니다.");
+        return prev;
+      }
+      return { ...prev, tickers: [...prev.tickers, upper] };
+    });
+  }
+
+  function keepOnlyTicker(sym: string) {
     setConfig((prev) => ({ ...prev, tickers: [sym.toUpperCase()] }));
   }
 
   function removeTicker(sym: string) {
     setConfig((prev) => {
-      const next = prev.tickers.filter((t) => t !== sym);
-      return { ...prev, tickers: next.length > 0 ? next : prev.tickers };
+      if (prev.tickers.length <= 1) {
+        showToast("최소 1개 종목은 남아 있어야 합니다. 새 종목을 먼저 추가해 주세요.");
+        return prev;
+      }
+      return { ...prev, tickers: prev.tickers.filter((t) => t !== sym) };
     });
   }
 
@@ -633,120 +654,160 @@ export function MultiMetricCharts({
           </div>
         </div>
 
-        {/* Active Ticker Chips + Ticker Search */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {config.tickers.map((t, idx) => (
-              <span
-                key={t}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white"
-              >
+        {/* Active Ticker Chips + Multi-Stock Comparison Search */}
+        <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              비교 종목 ({config.tickers.length}/6):
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {config.tickers.map((t, idx) => (
                 <span
-                  className="w-2 h-2 rounded-full"
-                  style={{
-                    backgroundColor:
-                      CHART_SERIES_COLORS[idx % CHART_SERIES_COLORS.length],
-                  }}
-                />
-                {t}
-                <Link
-                  href={`/stocks/${encodeURIComponent(t)}`}
-                  title="종목 상세로 이동"
-                  className="text-slate-400 hover:text-emerald-500"
+                  key={t}
+                  className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white"
                 >
-                  <ExternalLink className="w-3 h-3" />
-                </Link>
-                {config.tickers.length > 1 && (
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{
+                      backgroundColor:
+                        CHART_SERIES_COLORS[idx % CHART_SERIES_COLORS.length],
+                    }}
+                  />
+                  {t}
+                  <Link
+                    href={`/stocks/${encodeURIComponent(t)}`}
+                    title="종목 상세로 이동"
+                    className="text-slate-400 hover:text-emerald-500 p-0.5"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
                   <button
                     onClick={() => removeTicker(t)}
-                    className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                    disabled={config.tickers.length <= 1}
+                    title={
+                      config.tickers.length <= 1
+                        ? "다른 종목을 추가한 뒤 삭제할 수 있습니다"
+                        : `${t} 차트에서 제거`
+                    }
+                    className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-200 hover:bg-rose-500 hover:text-white disabled:opacity-30 disabled:hover:bg-slate-200/80 disabled:hover:text-slate-600 cursor-pointer transition-colors"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                )}
-              </span>
-            ))}
-          </div>
-
-          <div className="relative">
-            <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] px-2.5 py-1">
-              <Search className="w-3.5 h-3.5 text-slate-400" />
-              <input
-                value={tickerInput}
-                onFocus={() => setShowTickerDropdown(true)}
-                onBlur={() => setTimeout(() => setShowTickerDropdown(false), 180)}
-                onChange={(e) => {
-                  setTickerInput(e.target.value);
-                  setShowTickerDropdown(true);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && tickerInput.trim()) {
-                    e.preventDefault();
-                    addTicker(tickerInput);
-                  }
-                }}
-                placeholder="비교 종목 추가 (예: AAPL, MSFT)..."
-                className="bg-transparent text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none w-48"
-              />
-              {tickerInput.trim() && (
+                </span>
+              ))}
+              {config.tickers.length > 1 && (
                 <button
-                  onClick={() => addTicker(tickerInput)}
-                  className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  onClick={() => keepOnlyTicker(config.tickers[0])}
+                  className="px-2 py-1 rounded-lg text-[11px] text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer transition-colors"
                 >
-                  추가
+                  {config.tickers[0]}만 남기기
                 </button>
               )}
             </div>
 
-            {showTickerDropdown && tickerSuggestions.length > 0 && (
-              <div className="absolute left-0 top-full mt-1 w-72 max-h-60 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] shadow-xl z-40 py-1">
-                {tickerSuggestions.map((s) => (
-                  <div
-                    key={s.ticker}
-                    className="flex items-center justify-between px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
+            <div className="relative">
+              <div className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-slate-50 dark:bg-[#0b0f18] px-2.5 py-1">
+                <Plus className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <input
+                  value={tickerInput}
+                  onFocus={() => setShowTickerDropdown(true)}
+                  onBlur={() => setTimeout(() => setShowTickerDropdown(false), 180)}
+                  onChange={(e) => {
+                    setTickerInput(e.target.value);
+                    setShowTickerDropdown(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && tickerInput.trim()) {
+                      e.preventDefault();
+                      addTicker(tickerInput);
+                    }
+                  }}
+                  placeholder="종목 추가 비교 (예: MSFT, AAPL 입력 후 Enter)..."
+                  className="bg-transparent text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none w-56"
+                />
+                {tickerInput.trim() && (
+                  <button
+                    onClick={() => addTicker(tickerInput)}
+                    className="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[11px] font-semibold hover:bg-emerald-400 cursor-pointer"
                   >
-                    <button
-                      onMouseDown={() => replaceSingleTicker(s.ticker)}
-                      className="text-left flex-1 truncate cursor-pointer"
-                    >
-                      <span className="font-semibold text-slate-900 dark:text-white mr-1.5">
-                        {s.ticker}
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {s.name}
-                      </span>
-                    </button>
-                    <button
-                      onMouseDown={() => addTicker(s.ticker)}
-                      className="ml-2 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium hover:bg-emerald-500/25 cursor-pointer"
-                    >
-                      + 비교
-                    </button>
-                  </div>
-                ))}
+                    + 추가
+                  </button>
+                )}
               </div>
-            )}
+
+              {showTickerDropdown && tickerSuggestions.length > 0 && (
+                <div className="absolute left-0 top-full mt-1 w-80 max-h-64 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111622] shadow-xl z-40 py-1">
+                  {tickerSuggestions.map((s) => {
+                    const already = config.tickers.includes(s.ticker);
+                    return (
+                      <div
+                        key={s.ticker}
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
+                      >
+                        <button
+                          onMouseDown={() =>
+                            already ? removeTicker(s.ticker) : addTicker(s.ticker)
+                          }
+                          className="text-left flex-1 truncate cursor-pointer"
+                        >
+                          <span className="font-semibold text-slate-900 dark:text-white mr-1.5">
+                            {s.ticker}
+                          </span>
+                          <span className="text-slate-500 dark:text-slate-400">
+                            {s.name}
+                          </span>
+                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onMouseDown={() =>
+                              already ? removeTicker(s.ticker) : addTicker(s.ticker)
+                            }
+                            className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer ${
+                              already
+                                ? "bg-rose-500/15 text-rose-500 hover:bg-rose-500/25"
+                                : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25"
+                            }`}
+                          >
+                            {already ? "제거" : "+ 비교 추가"}
+                          </button>
+                          <button
+                            onMouseDown={() => keepOnlyTicker(s.ticker)}
+                            className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white text-[10px] cursor-pointer"
+                          >
+                            단독
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Holding quick switcher */}
+          {/* Holding quick toggle bar (click to add/remove on same chart!) */}
           {holdingStocks.length > 0 && (
-            <div className="flex items-center gap-1 overflow-x-auto max-w-full ml-auto">
-              <span className="text-[11px] text-slate-400 shrink-0 mr-0.5">
-                보유종목:
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400 shrink-0">
+                보유종목 클릭해 추가/제거:
               </span>
-              {holdingStocks.slice(0, 10).map((s) => {
-                const isOnly =
-                  config.tickers.length === 1 && config.tickers[0] === s.ticker;
+              {holdingStocks.slice(0, 14).map((s) => {
+                const active = config.tickers.includes(s.ticker);
                 return (
                   <button
                     key={s.ticker}
-                    onClick={() => replaceSingleTicker(s.ticker)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 cursor-pointer transition-colors ${
-                      isOnly
-                        ? "bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/40"
-                        : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    onClick={() => toggleHoldingChip(s.ticker)}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium shrink-0 cursor-pointer transition-colors ${
+                      active
+                        ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/45"
+                        : "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent"
                     }`}
                   >
+                    {active ? (
+                      <Check className="w-3 h-3" />
+                    ) : (
+                      <Plus className="w-3 h-3 opacity-60" />
+                    )}
                     {s.ticker}
                   </button>
                 );

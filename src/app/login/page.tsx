@@ -60,13 +60,19 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} method="post" autoComplete="on" className="space-y-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1.5">
+            <label htmlFor="login-email" className="block text-xs text-slate-400 mb-1.5">
               이메일
             </label>
             <input
+              id="login-email"
+              name="email"
               type="email"
+              autoComplete="username"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -76,11 +82,14 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1.5">
+            <label htmlFor="login-password" className="block text-xs text-slate-400 mb-1.5">
               비밀번호
             </label>
             <input
+              id="login-password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -102,6 +111,10 @@ export default function LoginPage() {
           >
             {loading ? "확인 중..." : "잠금 해제"}
           </button>
+
+          <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+            iPhone(Face ID) · Mac(Touch ID): 로그인 시 iCloud 암호 저장을 허용하면 다음부터 생체인증 1탭으로 자동 입력됩니다.
+          </p>
         </form>
       </div>
     </div>

@@ -1,6 +1,10 @@
 import { getDashboardData } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
-import { StockScreener, SavedScreenRow } from "@/components/StockScreener";
+import {
+  ArchivedStockRow,
+  SavedScreenRow,
+  StockScreener,
+} from "@/components/StockScreener";
 import {
   createSupabaseServerClient,
   isSupabaseServerConfigured,
@@ -13,20 +17,29 @@ export default async function ScreenerPage() {
 
   let savedScreens: SavedScreenRow[] = [];
   let sectors: string[] = [];
+  let archivedItems: ArchivedStockRow[] = [];
+
   if (isSupabaseServerConfigured()) {
     try {
       const sb = await createSupabaseServerClient();
-      const { data: sRows } = await sb
-        .from("saved_screens")
-        .select("id, name, config_json, updated_at")
-        .order("created_at", { ascending: true });
-      savedScreens = (sRows ?? []) as SavedScreenRow[];
+      const [{ data: sRows }, { data: secRows }, { data: archRows }] =
+        await Promise.all([
+          sb
+            .from("saved_screens")
+            .select("id, name, config_json, updated_at")
+            .order("created_at", { ascending: true }),
+          sb
+            .from("screener_universe")
+            .select("sector")
+            .not("sector", "is", null)
+            .limit(5000),
+          sb
+            .from("screener_archive")
+            .select("*")
+            .order("created_at", { ascending: false }),
+        ]);
 
-      const { data: secRows } = await sb
-        .from("screener_universe")
-        .select("sector")
-        .not("sector", "is", null)
-        .limit(5000);
+      savedScreens = (sRows ?? []) as SavedScreenRow[];
       sectors = Array.from(
         new Set(
           (secRows ?? [])
@@ -34,6 +47,7 @@ export default async function ScreenerPage() {
             .filter(Boolean) as string[]
         )
       ).sort();
+      archivedItems = (archRows ?? []) as ArchivedStockRow[];
     } catch {
       savedScreens = [];
     }
@@ -50,6 +64,7 @@ export default async function ScreenerPage() {
         initialSavedScreens={savedScreens}
         availableSectors={sectors}
         initialUserStockStatus={userStockStatus}
+        initialArchive={archivedItems}
       />
     </AppShell>
   );

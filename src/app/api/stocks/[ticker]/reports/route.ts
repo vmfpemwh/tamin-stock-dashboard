@@ -64,11 +64,118 @@ export async function GET(
     )
   );
 
-  // Fetch active subscribed Substack archives + Substack global deep-dive search in parallel
-  const [subArchives, globalRaw] = await Promise.all([
-    Promise.all(activeSources.map((s) => fetchPublicationPosts(s))),
-    searchGlobalSubstack(upper, companyName),
-  ]);
+  // Fetch active subscribed Substack archives + Substack global deep-dive search + Edison free research + Broker thesis articles
+  async function fetchEdisonReports(): Promise<
+    Array<{ title: string; date: string; url: string; source: string }>
+  > {
+    try {
+      const q = companyName
+        ? companyName
+            .replace(/\b(Inc\.?|Corp\.?|Corporation|Ltd\.?|Holdings?|Group|Company|PLC)\b/gi, "")
+            .trim()
+        : upper;
+      if (!q || q.length < 3) return [];
+      const res = await fetch(
+        `https://www.edisongroup.com/wp-json/wp/v2/research?search=${encodeURIComponent(q)}&per_page=5`,
+        {
+          headers: { "User-Agent": "Mozilla/5.0" },
+          signal: AbortSignal.timeout(6000),
+        }
+      );
+      if (!res.ok) return [];
+      const arr = await res.json();
+      if (!Array.isArray(arr)) return [];
+      const kw = q.toLowerCase();
+      return arr
+        .filter((item: { title?: { rendered?: string }; link?: string }) => {
+          const t = String(item?.title?.rendered || "").toLowerCase();
+          return (
+            item?.link &&
+            (t.includes(kw) || t.includes(upper.toLowerCase()))
+          );
+        })
+        .map(
+          (item: {
+            title?: { rendered?: string };
+            date?: string;
+            link?: string;
+          }) => ({
+            title: String(item.title?.rendered || "")
+              .replace(/&#8211;|&#8212;/g, "-")
+              .replace(/&#8217;/g, "'")
+              .replace(/&amp;/g, "&")
+              .replace(/<[^>]+>/g, ""),
+            date: String(item.date || "").slice(0, 10),
+            url: String(item.link || ""),
+            source: "Edison Group (무료 풀 리포트)",
+          })
+        );
+    } catch {
+      return [];
+    }
+  }
+
+  async function fetchBrokerResearchArticles(): Promise<
+    Array<{ title: string; date: string; url: string; source: string }>
+  > {
+    try {
+      const cleanName = companyName
+        .replace(/\b(Inc\.?|Corp\.?|Corporation|Ltd\.?|Holdings?|Group|Company|PLC)\b/gi, "")
+        .trim();
+      const target =
+        cleanName && cleanName.length >= 3
+          ? `("${upper}" OR "${cleanName}")`
+          : `"${upper}"`;
+      const query = `${target} ("Evercore" OR "Goldman Sachs" OR "Morgan Stanley" OR "JPMorgan" OR "Jefferies" OR "Bernstein" OR "B. Riley" OR "Sidoti" OR "Lake Street" OR "Craig-Hallum" OR "initiation" OR "research note")`;
+      const res = await fetch(
+        `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`,
+        {
+          headers: { "User-Agent": "Mozilla/5.0" },
+          signal: AbortSignal.timeout(7000),
+        }
+      );
+      if (!res.ok) return [];
+      const xml = await res.text();
+      const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
+      return blocks.slice(0, 8).map((b) => {
+        const tag = (t: string) => {
+          const m = b.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, "i"));
+          return m
+            ? m[1]
+                .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+                .replace(/&amp;/g, "&")
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .trim()
+            : "";
+        };
+        const rawTitle = tag("title");
+        const parts = rawTitle.split(" - ");
+        const source = parts.length > 1 ? parts.pop()!.trim() : "Research News";
+        const title = parts.join(" - ").trim() || rawTitle;
+        const dt = tag("pubDate") ? new Date(tag("pubDate")) : null;
+        return {
+          title,
+          date:
+            dt && !Number.isNaN(dt.getTime())
+              ? dt.toISOString().slice(0, 10)
+              : "",
+          url: tag("link"),
+          source,
+        };
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  const [subArchives, globalRaw, edisonReports, brokerArticles] =
+    await Promise.all([
+      Promise.all(activeSources.map((s) => fetchPublicationPosts(s))),
+      searchGlobalSubstack(upper, companyName),
+      fetchEdisonReports(),
+      fetchBrokerResearchArticles(),
+    ]);
 
   const myMatched: SubstackPostItem[] = [];
   const mySeenUrls = new Set<string>();
@@ -138,6 +245,8 @@ export async function GET(
     sources,
     my_substack_posts: myMatched,
     global_substack_posts: globalPosts,
+    edison_reports: edisonReports,
+    broker_articles: brokerArticles,
     external_links: externalLinks,
   });
 }

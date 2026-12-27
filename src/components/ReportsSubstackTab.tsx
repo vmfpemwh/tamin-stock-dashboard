@@ -22,6 +22,13 @@ interface ExternalLinkItem {
   url: string;
 }
 
+interface DirectReportItem {
+  title: string;
+  date: string;
+  url: string;
+  source: string;
+}
+
 export function ReportsSubstackTab({
   ticker,
   companyName,
@@ -35,6 +42,8 @@ export function ReportsSubstackTab({
   const [sources, setSources] = useState<SubstackSource[]>([]);
   const [myPosts, setMyPosts] = useState<SubstackPostItem[]>([]);
   const [globalPosts, setGlobalPosts] = useState<SubstackPostItem[]>([]);
+  const [edisonReports, setEdisonReports] = useState<DirectReportItem[]>([]);
+  const [brokerArticles, setBrokerArticles] = useState<DirectReportItem[]>([]);
   const [externalLinks, setExternalLinks] = useState<ExternalLinkItem[]>([]);
   const [freeOnly, setFreeOnly] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
@@ -58,6 +67,8 @@ export function ReportsSubstackTab({
           setSources(j.sources ?? []);
           setMyPosts(j.my_substack_posts ?? []);
           setGlobalPosts(j.global_substack_posts ?? []);
+          setEdisonReports(j.edison_reports ?? []);
+          setBrokerArticles(j.broker_articles ?? []);
           setExternalLinks(j.external_links ?? []);
           if (forceSync && j.sync) {
             if (j.sync.added?.length > 0) {
@@ -425,6 +436,45 @@ export function ReportsSubstackTab({
           </div>
         )}
       </div>
+      {/* Section 3: Open-Access Full Reports (Edison) & Broker Research Note Coverage */}
+      {(edisonReports.length > 0 || brokerArticles.length > 0) && (
+        <div className="space-y-2.5">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+            증권사 리서치 노트 · 공개 리포트 ({edisonReports.length + brokerArticles.length})
+          </h3>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Edison 무료 공개 리포트 및 Evercore·Goldman·Morgan Stanley·Jefferies·소형주 하우스 리서치 노트 분석 기사를 바로 모아 보여줍니다.
+          </p>
+          <div className="space-y-2">
+            {[...edisonReports, ...brokerArticles].map((item, idx) => (
+              <a
+                key={`${item.url}-${idx}`}
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] hover:border-emerald-500/50 p-3 transition-colors"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                      {item.source}
+                    </span>
+                    {item.date && (
+                      <span className="text-[11px] text-slate-400">
+                        {item.date}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                    {item.title}
+                  </div>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
