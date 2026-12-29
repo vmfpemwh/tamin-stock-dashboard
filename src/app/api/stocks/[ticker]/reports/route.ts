@@ -203,33 +203,34 @@ export async function GET(
     });
   }
 
-  // Curated full-report links (no target-price noise; focused on reading full analytical write-ups & PDFs)
+  // Curated full-report links (removed broken 404 Channelchek & homepage-redirect WTR links)
+  const cleanCo = companyName
+    .replace(/\b(Inc\.?|Corp\.?|Corporation|Ltd\.?|Holdings?|Group|Company|PLC)\b/gi, "")
+    .trim();
   const xQuery = `$${upper} (Evercore OR "Morgan Stanley" OR Goldman OR JPMorgan OR Jefferies OR "initiation" OR "deep dive" OR report)`;
+  const vicGoogleQuery = `site:valueinvestorsclub.com/idea "${upper}"${cleanCo ? ` OR "${cleanCo}"` : ""}`;
+  const smallCapPdfQuery = `(site:edisongroup.com/research OR site:watertowerresearch.com OR site:scr.zacks.com OR site:channelchek.com) ("${upper}"${cleanCo ? ` OR "${cleanCo}"` : ""})`;
+
   const externalLinks = [
     {
       label: "Fidelity 무료 풀 PDF",
-      badge: "보유 계좌 · CFRA/Argus/LSEG/Zacks",
+      badge: "로그인 필요 · CFRA/Argus/LSEG/Zacks",
       url: `https://digital.fidelity.com/prgw/digital/research/quote/dashboard/analyst-opinions?symbol=${encodeURIComponent(upper)}`,
     },
     {
       label: "Merrill Edge (BofA Research)",
-      badge: "BofA 셀사이드 · Morningstar",
+      badge: "로그인 필요 · BofA 셀사이드/Morningstar",
       url: `https://olui2.fs.ml.com/Equity/Quote.aspx?Symbol=${encodeURIComponent(upper)}`,
     },
     {
       label: "Value Investors Club (VIC)",
-      badge: "소형주 바이사이드 딥다이브",
-      url: `https://www.valueinvestorsclub.com/ideas?search=${encodeURIComponent(upper)}`,
+      badge: `${upper} 딥다이브 글 바로 검색`,
+      url: `https://www.google.com/search?q=${encodeURIComponent(vicGoogleQuery)}`,
     },
     {
-      label: "Water Tower Research",
-      badge: "소형주 무료 풀 PDF",
-      url: `https://www.watertowerresearch.com/?s=${encodeURIComponent(upper)}`,
-    },
-    {
-      label: "Channelchek (Noble)",
-      badge: "소형주·마이크로캡 무료 PDF",
-      url: `https://www.channelchek.com/company-profile/${encodeURIComponent(upper)}`,
+      label: "소형주 무료 풀 PDF 검색",
+      badge: "Edison · WTR · Zacks SCR · Channelchek",
+      url: `https://www.google.com/search?q=${encodeURIComponent(smallCapPdfQuery)}`,
     },
     {
       label: "X(트위터) 증권사 노트 검색",

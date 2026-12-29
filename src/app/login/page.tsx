@@ -32,6 +32,11 @@ export default function LoginPage() {
       if (authErr) {
         setError(`로그인 실패: ${authErr.message}`);
       } else {
+        try {
+          sessionStorage.setItem("tamin_tab_unlocked_at", String(Date.now()));
+        } catch {
+          // ignore
+        }
         window.location.href = "/";
       }
     } catch (err) {

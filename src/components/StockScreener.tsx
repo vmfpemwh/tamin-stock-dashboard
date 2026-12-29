@@ -115,16 +115,130 @@ export function StockScreener({
   >(initialUserStockStatus);
   const [addingTicker, setAddingTicker] = useState<string | null>(null);
 
-  // Archive tracking
+  // Archive tracking + row checkboxes for batch save
   const [archiveItems, setArchiveItems] =
     useState<ArchivedStockRow[]>(initialArchive);
   const [showArchiveTab, setShowArchiveTab] = useState(false);
   const [archivingTicker, setArchivingTicker] = useState<string | null>(null);
+  const [batchArchiving, setBatchArchiving] = useState(false);
+  const [selectedTickers, setSelectedTickers] = useState<string[]>([]);
   const [memoDrafts, setMemoDrafts] = useState<Record<string, string>>(() => {
     const m: Record<string, string> = {};
     for (const a of initialArchive) m[a.ticker] = a.memo || "";
     return m;
   });
+
+  // Raw string input drafts for filters so clearing a box NEVER turns "" into "0" (fixes "03" bug!)
+  const [filterInputs, setFilterInputs] = useState<
+    Record<string, { v1?: string; v2?: string }>
+  >({});
+
+  function getFilterInputVal(
+    idx: number,
+    metric: string,
+    slot: "v1" | "v2",
+    numVal: number | null | undefined
+  ): string {
+    const k = `${idx}:${metric}`;
+    const draft = filterInputs[k]?.[slot];
+    if (draft !== undefined) return draft;
+    if (numVal == null || !Number.isFinite(numVal)) return "";
+    return String(numVal);
+  }
+
+  function handleFilterInputChange(
+    idx: number,
+    metric: string,
+    slot: "v1" | "v2",
+    raw: string
+  ) {
+    const k = `${idx}:${metric}`;
+    setFilterInputs((prev) => ({
+      ...prev,
+      [k]: { ...(prev[k] ?? {}), [slot]: raw },
+    }));
+    const trimmed = raw.trim();
+    if (trimmed === "" || trimmed === "-" || trimmed === ".") {
+      updateFilter(
+        idx,
+        slot === "v1" ? { value: Number.NaN } : { value2: null }
+      );
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (Number.isFinite(parsed)) {
+      updateFilter(idx, slot === "v1" ? { value: parsed } : { value2: parsed });
+    }
+  }
+
+  function toggleRowSelection(ticker: string) {
+    setSelectedTickers((prev) =>
+      prev.includes(ticker)
+        ? prev.filter((t) => t !== ticker)
+        : [...prev, ticker]
+    );
+  }
+
+  async function handleSaveResultsToArchive() {
+    const targetRows =
+      selectedTickers.length > 0
+        ? rows.filter((r) => selectedTickers.includes(String(r.ticker)))
+        : rows;
+    if (targetRows.length === 0) {
+      showToast("저장할 스크리너 결과가 없습니다.");
+      return;
+    }
+    setBatchArchiving(true);
+    try {
+      const activeScreenName =
+        savedScreens.find((s) => s.id === activeSavedId)?.name || "직접 조건";
+      await Promise.all(
+        targetRows.map((row) =>
+          fetch("/api/screener/archive", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ticker: String(row.ticker ?? "").toUpperCase(),
+              name: String(row.name ?? row.ticker ?? ""),
+              exchange: row.exchange ?? null,
+              sector: row.sector ?? null,
+              source_screen: activeScreenName,
+              saved_price: row.price != null ? Number(row.price) : null,
+              saved_market_cap_m:
+                row.market_cap_m != null ? Number(row.market_cap_m) : null,
+              snapshot_json: {
+                pe_ttm: row.pe_ttm != null ? Number(row.pe_ttm) : null,
+                forward_pe: row.forward_pe != null ? Number(row.forward_pe) : null,
+                fcf_yield: row.fcf_yield != null ? Number(row.fcf_yield) : null,
+                roic_5y_avg:
+                  row.roic_5y_avg != null ? Number(row.roic_5y_avg) : null,
+                operating_margin_5y_avg:
+                  row.operating_margin_5y_avg != null
+                    ? Number(row.operating_margin_5y_avg)
+                    : null,
+                gross_margin:
+                  row.gross_margin != null ? Number(row.gross_margin) : null,
+                net_debt_to_ebitda:
+                  row.net_debt_to_ebitda != null
+                    ? Number(row.net_debt_to_ebitda)
+                    : null,
+                ev_ebitda: row.ev_ebitda != null ? Number(row.ev_ebitda) : null,
+                piotroski_f:
+                  row.piotroski_f != null ? Number(row.piotroski_f) : null,
+              },
+            }),
+          })
+        )
+      );
+      await refreshArchive();
+      setSelectedTickers([]);
+      showToast(
+        `${targetRows.length}개 종목을 아카이브에 저장했습니다.`
+      );
+    } finally {
+      setBatchArchiving(false);
+    }
+  }
 
   const archivedTickerSet = useMemo(
     () => new Set(archiveItems.map((a) => a.ticker.toUpperCase())),
@@ -312,12 +426,16 @@ export function StockScreener({
 
   function applySavedScreen(row: SavedScreenRow) {
     setActiveSavedId(row.id);
+    setFilterInputs({});
+    setSelectedTickers([]);
     setConfig({ ...DEFAULT_CONFIG, ...row.config_json });
     setPage(1);
   }
 
   function applyStrategy(tpl: (typeof STRATEGY_TEMPLATES)[number]) {
     setActiveSavedId(null);
+    setFilterInputs({});
+    setSelectedTickers([]);
     setConfig({ ...tpl.config });
     setStrategyOpen(false);
     setPage(1);
@@ -352,6 +470,7 @@ export function StockScreener({
   }
 
   function removeFilter(idx: number) {
+    setFilterInputs({});
     setConfig((prev) => ({
       ...prev,
       filters: prev.filters.filter((_, i) => i !== idx),
@@ -599,20 +718,22 @@ export function StockScreener({
             <button
               onClick={() => handleSaveScreen(false)}
               disabled={saving}
+              title="현재 필터 조건 덮어쓰기 저장"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              저장
+              조건 저장
             </button>
             <button
               onClick={() => {
                 setSaveName("");
                 setSaveModalOpen(true);
               }}
+              title="새 이름으로 필터 조건 저장"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              새 이름으로
+              새 조건
             </button>
             {activeSavedId && (
               <button
@@ -751,11 +872,24 @@ export function StockScreener({
 
                   <input
                     type="number"
-                    step="any"
-                    value={Number.isFinite(f.value) ? f.value : ""}
-                    onChange={(e) =>
-                      updateFilter(idx, { value: Number(e.target.value) })
+                    step={
+                      f.metric === "market_cap_m" ||
+                      f.metric === "enterprise_value_m"
+                        ? 500
+                        : "any"
                     }
+                    value={getFilterInputVal(idx, f.metric, "v1", f.value)}
+                    onChange={(e) =>
+                      handleFilterInputChange(idx, f.metric, "v1", e.target.value)
+                    }
+                    onBlur={() => {
+                      const k = `${idx}:${f.metric}`;
+                      setFilterInputs((prev) => {
+                        const next = { ...prev };
+                        if (next[k]) delete next[k].v1;
+                        return next;
+                      });
+                    }}
                     className="w-20 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-xs tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                   />
 
@@ -764,15 +898,29 @@ export function StockScreener({
                       <span className="text-slate-400">~</span>
                       <input
                         type="number"
-                        step="any"
-                        value={
-                          f.value2 != null && Number.isFinite(f.value2)
-                            ? f.value2
-                            : ""
+                        step={
+                          f.metric === "market_cap_m" ||
+                          f.metric === "enterprise_value_m"
+                            ? 500
+                            : "any"
                         }
+                        value={getFilterInputVal(idx, f.metric, "v2", f.value2)}
                         onChange={(e) =>
-                          updateFilter(idx, { value2: Number(e.target.value) })
+                          handleFilterInputChange(
+                            idx,
+                            f.metric,
+                            "v2",
+                            e.target.value
+                          )
                         }
+                        onBlur={() => {
+                          const k = `${idx}:${f.metric}`;
+                          setFilterInputs((prev) => {
+                            const next = { ...prev };
+                            if (next[k]) delete next[k].v2;
+                            return next;
+                          });
+                        }}
                         className="w-20 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-xs tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       />
                     </>
@@ -863,6 +1011,20 @@ export function StockScreener({
               <Archive className="w-3.5 h-3.5" />
               아카이브 ({archiveItems.length})
             </button>
+            {!showArchiveTab && rows.length > 0 && (
+              <button
+                onClick={() => void handleSaveResultsToArchive()}
+                disabled={batchArchiving}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 cursor-pointer disabled:opacity-50"
+              >
+                <Save className="w-3.5 h-3.5" />
+                {batchArchiving
+                  ? "저장 중..."
+                  : selectedTickers.length > 0
+                  ? `선택 ${selectedTickers.length}종목 아카이브 저장`
+                  : `현재 결과(${rows.length}) 아카이브 저장`}
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -1082,14 +1244,34 @@ export function StockScreener({
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                <th className="text-left py-2.5 pr-3 font-medium sticky left-0 bg-white dark:bg-[#111622] z-10 min-w-[200px]">
-                  <button
-                    onClick={() => toggleSort("ticker")}
-                    className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                  >
-                    종목
-                    <ArrowUpDown className="w-3 h-3" />
-                  </button>
+                <th className="text-left py-2.5 pr-3 font-medium sticky left-0 bg-white dark:bg-[#111622] z-10 min-w-[215px]">
+                  <div className="inline-flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={
+                        rows.length > 0 &&
+                        rows.every((r) =>
+                          selectedTickers.includes(String(r.ticker))
+                        )
+                      }
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedTickers(rows.map((r) => String(r.ticker)));
+                        } else {
+                          setSelectedTickers([]);
+                        }
+                      }}
+                      title="현재 페이지 전체 선택"
+                      className="rounded accent-emerald-500 cursor-pointer"
+                    />
+                    <button
+                      onClick={() => toggleSort("ticker")}
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                    >
+                      종목
+                      <ArrowUpDown className="w-3 h-3" />
+                    </button>
+                  </div>
                 </th>
                 {visibleColumns.map((colKey) => {
                   const def = SCREENER_METRIC_MAP.get(colKey);
@@ -1160,30 +1342,40 @@ export function StockScreener({
                       className="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/35 transition-colors"
                     >
                       <td className="py-2.5 pr-3 sticky left-0 bg-white dark:bg-[#111622] z-10">
-                        <div className="flex items-center gap-1.5">
-                          <Link
-                            href={`/charts?ticker=${encodeURIComponent(ticker)}&preset=${encodeURIComponent("4지표 비교")}`}
-                            className="font-bold text-slate-900 dark:text-white hover:text-emerald-500"
-                          >
-                            {ticker}
-                          </Link>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-                            {exchange}
-                          </span>
-                          {dbStatus === "Holding" && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
-                              보유
-                            </span>
-                          )}
-                          {dbStatus && dbStatus !== "Holding" && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 font-medium">
-                              관심
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[220px]">
-                          {name}
-                          {sector ? ` · ${sector}` : ""}
+                        <div className="flex items-start gap-2">
+                          <input
+                            type="checkbox"
+                            checked={selectedTickers.includes(ticker)}
+                            onChange={() => toggleRowSelection(ticker)}
+                            className="mt-1 rounded accent-emerald-500 cursor-pointer shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <Link
+                                href={`/charts?ticker=${encodeURIComponent(ticker)}&preset=${encodeURIComponent("4지표 비교")}`}
+                                className="font-bold text-slate-900 dark:text-white hover:text-emerald-500"
+                              >
+                                {ticker}
+                              </Link>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                                {exchange}
+                              </span>
+                              {dbStatus === "Holding" && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
+                                  보유
+                                </span>
+                              )}
+                              {dbStatus && dbStatus !== "Holding" && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-300 font-medium">
+                                  관심
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
+                              {name}
+                              {sector ? ` · ${sector}` : ""}
+                            </div>
+                          </div>
                         </div>
                       </td>
 
