@@ -29,6 +29,14 @@ interface DirectReportItem {
   source: string;
 }
 
+interface VicIdeaItem {
+  title: string;
+  ticker: string;
+  author: string;
+  date: string;
+  url: string;
+}
+
 export function ReportsSubstackTab({
   ticker,
   companyName,
@@ -42,6 +50,10 @@ export function ReportsSubstackTab({
   const [sources, setSources] = useState<SubstackSource[]>([]);
   const [myPosts, setMyPosts] = useState<SubstackPostItem[]>([]);
   const [globalPosts, setGlobalPosts] = useState<SubstackPostItem[]>([]);
+  const [vicIdeas, setVicIdeas] = useState<VicIdeaItem[]>([]);
+  const [vicSearchUrl, setVicSearchUrl] = useState(
+    `https://www.valueinvestorsclub.com/search/${encodeURIComponent(ticker)}`
+  );
   const [edisonReports, setEdisonReports] = useState<DirectReportItem[]>([]);
   const [brokerArticles, setBrokerArticles] = useState<DirectReportItem[]>([]);
   const [externalLinks, setExternalLinks] = useState<ExternalLinkItem[]>([]);
@@ -67,6 +79,8 @@ export function ReportsSubstackTab({
           setSources(j.sources ?? []);
           setMyPosts(j.my_substack_posts ?? []);
           setGlobalPosts(j.global_substack_posts ?? []);
+          setVicIdeas(j.vic_ideas ?? []);
+          if (j.vic_search_url) setVicSearchUrl(j.vic_search_url);
           setEdisonReports(j.edison_reports ?? []);
           setBrokerArticles(j.broker_articles ?? []);
           setExternalLinks(j.external_links ?? []);
@@ -436,6 +450,57 @@ export function ReportsSubstackTab({
           </div>
         )}
       </div>
+      {/* Section 2.5: Value Investors Club (VIC) Direct Public Ideas */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Value Investors Club (VIC) {ticker} 아이디어 ({vicIdeas.length})
+            </h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              공개된 45일 이전 글은 아래에 바로 표시되며, 최신 회원 전용 글은 우측 링크를 누르면 본인 브라우저 로그인 상태로 바로 열립니다.
+            </p>
+          </div>
+          <a
+            href={vicSearchUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/15 border border-indigo-500/35 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25"
+          >
+            VIC {ticker} 최신글까지 보기
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+
+        {!loading && vicIdeas.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 p-3.5 text-xs text-slate-500 dark:text-slate-400">
+            공개(45일 경과) 목록에 {ticker} 글이 아직 없거나 최근 45일 이내 글만 존재할 수 있습니다. 우측 &lsquo;VIC {ticker} 최신글까지 보기&rsquo;에서 로그인 상태로 확인해 보세요.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {vicIdeas.map((idea) => (
+              <a
+                key={idea.url}
+                href={idea.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between gap-3 rounded-xl border border-indigo-500/25 bg-indigo-500/5 hover:border-indigo-500/55 p-3 transition-colors"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    {idea.title} ({idea.ticker})
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    작성자: {idea.author} · {idea.date}
+                  </div>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Section 3: Open-Access Full Reports (Edison) & Broker Research Note Coverage */}
       {(edisonReports.length > 0 || brokerArticles.length > 0) && (
         <div className="space-y-2.5">

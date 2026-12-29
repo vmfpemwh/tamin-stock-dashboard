@@ -169,12 +169,81 @@ export async function GET(
     }
   }
 
-  const [subArchives, globalRaw, edisonReports, brokerArticles] =
+  async function fetchVicPublicIdeas(): Promise<
+    Array<{
+      title: string;
+      ticker: string;
+      author: string;
+      date: string;
+      url: string;
+    }>
+  > {
+    try {
+      const res = await fetch(
+        `https://www.valueinvestorsclub.com/search/${encodeURIComponent(upper)}`,
+        {
+          headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
+          signal: AbortSignal.timeout(7000),
+        }
+      );
+      if (!res.ok) return [];
+      const html = await res.text();
+      // Slice only the exact Company/Ticker Ideas section (before Tags / Keywords Search)
+      const cutIdx = html.indexOf("<h4>Tags</h4>");
+      const section = cutIdx > 0 ? html.slice(0, cutIdx) : html.slice(0, 10000);
+
+      const rowRegex =
+        /<div[^>]*class="[^"]*vich1[^"]*"[^>]*>\s*<a[^>]*href="(\/idea\/[^"]+)"[^>]*>([^<]+)<\/a>\s*([^<]*)<\/div>\s*<div[^>]*class="[^"]*displayname1[^"]*"[^>]*>(?:<a[^>]*>)?([^<]+)(?:<\/a>)?<\/div>\s*<div[^>]*class="[^"]*col-sm-7[^"]*"[^>]*>([^<]+)<\/div>/gi;
+
+      const out: Array<{
+        title: string;
+        ticker: string;
+        author: string;
+        date: string;
+        url: string;
+      }> = [];
+      const seen = new Set<string>();
+
+      for (const m of section.matchAll(rowRegex)) {
+        const href = m[1].trim();
+        const title = m[2]
+          .replace(/&amp;/g, "&")
+          .replace(/&#39;/g, "'")
+          .trim();
+        const foundTicker = m[3].trim().toUpperCase();
+        const author = m[4].trim();
+        const rawDate = m[5].trim(); // MM/DD/YYYY
+        // Normalize MM/DD/YYYY -> YYYY-MM-DD
+        let isoDate = rawDate;
+        const dm = rawDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (dm) isoDate = `${dm[3]}-${dm[1]}-${dm[2]}`;
+
+        // Only keep exact ticker match (e.g. avoid BBW matching Bath & Body Works BBWI)
+        if (foundTicker && foundTicker !== upper) continue;
+        const fullUrl = `https://www.valueinvestorsclub.com${href}`;
+        if (seen.has(fullUrl)) continue;
+        seen.add(fullUrl);
+        out.push({
+          title,
+          ticker: foundTicker || upper,
+          author,
+          date: isoDate,
+          url: fullUrl,
+        });
+      }
+      return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
+    } catch {
+      return [];
+    }
+  }
+
+  const [subArchives, globalRaw, edisonReports, brokerArticles, vicIdeas] =
     await Promise.all([
       Promise.all(activeSources.map((s) => fetchPublicationPosts(s))),
       searchGlobalSubstack(upper, companyName),
       fetchEdisonReports(),
       fetchBrokerResearchArticles(),
+      fetchVicPublicIdeas(),
     ]);
 
   const myMatched: SubstackPostItem[] = [];
@@ -223,8 +292,8 @@ export async function GET(
     },
     {
       label: "Value Investors Club (VIC)",
-      badge: `사이트 내 검색창에 ${upper} 입력 (검색엔진 비공개)`,
-      url: "https://www.valueinvestorsclub.com/ideas",
+      badge: `${upper} 검색 결과 바로 열기 (브라우저 로그인 시 최신글 포함)`,
+      url: `https://www.valueinvestorsclub.com/search/${encodeURIComponent(upper)}`,
     },
     {
       label: "소형주 무료 풀 PDF 검색",
@@ -245,6 +314,8 @@ export async function GET(
     sources,
     my_substack_posts: myMatched,
     global_substack_posts: globalPosts,
+    vic_ideas: vicIdeas,
+    vic_search_url: `https://www.valueinvestorsclub.com/search/${encodeURIComponent(upper)}`,
     edison_reports: edisonReports,
     broker_articles: brokerArticles,
     external_links: externalLinks,
