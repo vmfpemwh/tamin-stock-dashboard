@@ -51,23 +51,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[#090c12]">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-[#111622] p-6 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50 dark:bg-[#090c12]">
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-6 shadow-2xl">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <div className="h-9 w-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="text-base font-semibold text-white">
+            <h1 className="text-base font-semibold text-slate-900 dark:text-white">
               Tamin Stock OS
             </h1>
-            <p className="text-xs text-slate-400">개인 전용 투자 대시보드</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">개인 전용 투자 대시보드</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} method="post" autoComplete="on" className="space-y-4">
           <div>
-            <label htmlFor="login-email" className="block text-xs text-slate-400 mb-1.5">
+            <label htmlFor="login-email" className="block text-xs text-slate-600 dark:text-slate-400 mb-1.5">
               이메일
             </label>
             <input
@@ -82,12 +82,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="owner@example.com"
-              className="w-full rounded-lg border border-slate-700 bg-[#0b0f18] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs text-slate-400 mb-1.5">
+            <label htmlFor="login-password" className="block text-xs text-slate-600 dark:text-slate-400 mb-1.5">
               비밀번호
             </label>
             <input
@@ -99,12 +99,12 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-700 bg-[#0b0f18] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0b0f18] px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           {error && (
-            <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+            <p className="text-xs text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
               {error}
             </p>
           )}

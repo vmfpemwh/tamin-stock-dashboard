@@ -4,13 +4,38 @@ import {
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
 
+export interface ArchivedSetStock {
+  ticker: string;
+  name: string;
+  exchange?: string | null;
+  sector?: string | null;
+  saved_price: number | null;
+  market_cap_m: number | null;
+  pe_ttm?: number | null;
+  forward_pe?: number | null;
+  fcf_yield?: number | null;
+  roic?: number | null;
+  roic_5y_avg?: number | null;
+  operating_margin?: number | null;
+  operating_margin_5y_avg?: number | null;
+  gross_margin?: number | null;
+  revenue_cagr_3y?: number | null;
+  eps_cagr_3y?: number | null;
+  net_debt_to_ebitda?: number | null;
+  ev_ebitda?: number | null;
+  piotroski_f?: number | null;
+  // Dynamically enriched on GET:
+  current_price?: number | null;
+  change_since_save_pct?: number | null;
+}
+
 export async function GET() {
   if (!isSupabaseServerConfigured()) {
-    return NextResponse.json({ items: [] });
+    return NextResponse.json({ sets: [] });
   }
   const sb = await createSupabaseServerClient();
-  const { data: items, error } = await sb
-    .from("screener_archive")
+  const { data: sets, error } = await sb
+    .from("screener_archive_sets")
     .select("*")
     .order("created_at", { ascending: false });
 
@@ -18,46 +43,67 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const list = items ?? [];
+  const list = sets ?? [];
   if (list.length === 0) {
-    return NextResponse.json({ items: [] });
+    return NextResponse.json({ sets: [] });
   }
 
-  // Enrich with latest price & market cap from screener_universe for return-since-save calculation
-  const tickers = list.map((x: { ticker: string }) => x.ticker);
-  const { data: liveRows } = await sb
-    .from("screener_universe")
-    .select("ticker, price, market_cap_m")
-    .in("ticker", tickers);
+  // Collect all unique tickers across all sets to fetch latest live prices in 1 query
+  const allTickers = Array.from(
+    new Set(
+      list.flatMap((s: { stocks_json?: ArchivedSetStock[] }) =>
+        Array.isArray(s.stocks_json) ? s.stocks_json.map((x) => x.ticker) : []
+      )
+    )
+  ).filter(Boolean);
 
-  const liveMap = new Map<
-    string,
-    { price: number | null; market_cap_m: number | null }
-  >();
-  for (const r of liveRows ?? []) {
-    liveMap.set(r.ticker, {
-      price: r.price != null ? Number(r.price) : null,
-      market_cap_m: r.market_cap_m != null ? Number(r.market_cap_m) : null,
+  const livePriceMap = new Map<string, number>();
+  if (allTickers.length > 0) {
+    const { data: liveRows } = await sb
+      .from("screener_universe")
+      .select("ticker, price")
+      .in("ticker", allTickers);
+    for (const r of liveRows ?? []) {
+      if (r.price != null && Number.isFinite(Number(r.price))) {
+        livePriceMap.set(r.ticker, Number(r.price));
+      }
+    }
+  }
+
+  const enrichedSets = list.map((s: Record<string, unknown>) => {
+    const rawStocks = Array.isArray(s.stocks_json)
+      ? (s.stocks_json as ArchivedSetStock[])
+      : [];
+    const returns: number[] = [];
+    const enrichedStocks = rawStocks.map((st) => {
+      const savedP = st.saved_price != null ? Number(st.saved_price) : null;
+      const curP = livePriceMap.get(st.ticker) ?? savedP;
+      const chg =
+        savedP && savedP > 0 && curP != null
+          ? Number((((curP - savedP) / savedP) * 100).toFixed(2))
+          : null;
+      if (chg != null) returns.push(chg);
+      return {
+        ...st,
+        current_price: curP,
+        change_since_save_pct: chg,
+      };
     });
-  }
-
-  const enriched = list.map((item: Record<string, unknown>) => {
-    const live = liveMap.get(String(item.ticker));
-    const savedPrice =
-      item.saved_price != null ? Number(item.saved_price) : null;
-    const currentPrice = live?.price ?? savedPrice;
-    const changeSinceSavePct =
-      savedPrice && savedPrice > 0 && currentPrice != null
-        ? Number((((currentPrice - savedPrice) / savedPrice) * 100).toFixed(2))
+    const avgReturn =
+      returns.length > 0
+        ? Number(
+            (returns.reduce((a, b) => a + b, 0) / returns.length).toFixed(2)
+          )
         : null;
     return {
-      ...item,
-      current_price: currentPrice,
-      change_since_save_pct: changeSinceSavePct,
+      ...s,
+      stock_count: enrichedStocks.length,
+      stocks_json: enrichedStocks,
+      avg_return_pct: avgReturn,
     };
   });
 
-  return NextResponse.json({ items: enriched });
+  return NextResponse.json({ sets: enrichedSets });
 }
 
 export async function POST(req: Request) {
@@ -66,46 +112,43 @@ export async function POST(req: Request) {
   }
   const sb = await createSupabaseServerClient();
   const body = (await req.json()) as {
-    ticker?: string;
-    name?: string;
-    exchange?: string | null;
-    sector?: string | null;
-    source_screen?: string;
-    saved_price?: number | null;
-    saved_market_cap_m?: number | null;
-    snapshot_json?: Record<string, unknown>;
+    title?: string;
+    screen_name?: string;
+    filters_json?: Record<string, unknown>;
+    stocks_json?: ArchivedSetStock[];
     memo?: string;
   };
 
-  const ticker = (body.ticker ?? "").trim().toUpperCase();
-  if (!ticker) {
-    return NextResponse.json({ error: "ticker가 필요합니다." }, { status: 400 });
+  const stocks = Array.isArray(body.stocks_json) ? body.stocks_json : [];
+  if (stocks.length === 0) {
+    return NextResponse.json(
+      { error: "저장할 종목이 최소 1개 이상 필요합니다." },
+      { status: 400 }
+    );
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  const screenName = (body.screen_name ?? "직접 조건").trim() || "직접 조건";
+  const title = (body.title ?? "").trim() || `${screenName} (${today})`;
+
   const { data, error } = await sb
-    .from("screener_archive")
-    .upsert(
-      {
-        ticker,
-        name: (body.name ?? ticker).trim(),
-        exchange: body.exchange ?? null,
-        sector: body.sector ?? null,
-        source_screen: body.source_screen ?? "",
-        saved_price: body.saved_price ?? null,
-        saved_market_cap_m: body.saved_market_cap_m ?? null,
-        snapshot_json: body.snapshot_json ?? {},
-        memo: body.memo ?? "",
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "ticker" }
-    )
+    .from("screener_archive_sets")
+    .insert({
+      title,
+      screen_name: screenName,
+      filters_json: body.filters_json ?? {},
+      stock_count: stocks.length,
+      stocks_json: stocks,
+      memo: (body.memo ?? "").trim(),
+      updated_at: new Date().toISOString(),
+    })
     .select("*")
     .single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ item: data });
+  return NextResponse.json({ set: data });
 }
 
 export async function PATCH(req: Request) {
@@ -113,25 +156,62 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Supabase 미설정" }, { status: 400 });
   }
   const sb = await createSupabaseServerClient();
-  const body = (await req.json()) as { ticker?: string; memo?: string };
-  const ticker = (body.ticker ?? "").trim().toUpperCase();
-  if (!ticker) {
-    return NextResponse.json({ error: "ticker가 필요합니다." }, { status: 400 });
+  const body = (await req.json()) as {
+    id?: string;
+    title?: string;
+    memo?: string;
+    removeTicker?: string;
+  };
+  if (!body.id) {
+    return NextResponse.json({ error: "id가 필요합니다." }, { status: 400 });
   }
+
+  if (body.removeTicker) {
+    const { data: existing } = await sb
+      .from("screener_archive_sets")
+      .select("stocks_json")
+      .eq("id", body.id)
+      .single();
+    const current = Array.isArray(existing?.stocks_json)
+      ? (existing.stocks_json as ArchivedSetStock[])
+      : [];
+    const next = current.filter(
+      (s) => s.ticker.toUpperCase() !== body.removeTicker!.toUpperCase()
+    );
+    const { data, error } = await sb
+      .from("screener_archive_sets")
+      .update({
+        stocks_json: next,
+        stock_count: next.length,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", body.id)
+      .select("*")
+      .single();
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json({ set: data });
+  }
+
+  const patch: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+  if (typeof body.memo === "string") patch.memo = body.memo;
+  if (typeof body.title === "string" && body.title.trim()) {
+    patch.title = body.title.trim();
+  }
+
   const { data, error } = await sb
-    .from("screener_archive")
-    .update({
-      memo: body.memo ?? "",
-      updated_at: new Date().toISOString(),
-    })
-    .eq("ticker", ticker)
+    .from("screener_archive_sets")
+    .update(patch)
+    .eq("id", body.id)
     .select("*")
     .single();
-
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ item: data });
+  return NextResponse.json({ set: data });
 }
 
 export async function DELETE(req: Request) {
@@ -139,15 +219,15 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Supabase 미설정" }, { status: 400 });
   }
   const { searchParams } = new URL(req.url);
-  const ticker = (searchParams.get("ticker") ?? "").trim().toUpperCase();
-  if (!ticker) {
-    return NextResponse.json({ error: "ticker가 필요합니다." }, { status: 400 });
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "id가 필요합니다." }, { status: 400 });
   }
   const sb = await createSupabaseServerClient();
   const { error } = await sb
-    .from("screener_archive")
+    .from("screener_archive_sets")
     .delete()
-    .eq("ticker", ticker);
+    .eq("id", id);
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

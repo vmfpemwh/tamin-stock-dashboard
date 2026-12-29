@@ -203,12 +203,11 @@ export async function GET(
     });
   }
 
-  // Curated full-report links (removed broken 404 Channelchek & homepage-redirect WTR links)
+  // Curated full-report links (VIC blocks Google indexing via robots.txt, so link directly to VIC /ideas)
   const cleanCo = companyName
     .replace(/\b(Inc\.?|Corp\.?|Corporation|Ltd\.?|Holdings?|Group|Company|PLC)\b/gi, "")
     .trim();
   const xQuery = `$${upper} (Evercore OR "Morgan Stanley" OR Goldman OR JPMorgan OR Jefferies OR "initiation" OR "deep dive" OR report)`;
-  const vicGoogleQuery = `site:valueinvestorsclub.com/idea "${upper}"${cleanCo ? ` OR "${cleanCo}"` : ""}`;
   const smallCapPdfQuery = `(site:edisongroup.com/research OR site:watertowerresearch.com OR site:scr.zacks.com OR site:channelchek.com) ("${upper}"${cleanCo ? ` OR "${cleanCo}"` : ""})`;
 
   const externalLinks = [
@@ -224,8 +223,8 @@ export async function GET(
     },
     {
       label: "Value Investors Club (VIC)",
-      badge: `${upper} 딥다이브 글 바로 검색`,
-      url: `https://www.google.com/search?q=${encodeURIComponent(vicGoogleQuery)}`,
+      badge: `사이트 내 검색창에 ${upper} 입력 (검색엔진 비공개)`,
+      url: "https://www.valueinvestorsclub.com/ideas",
     },
     {
       label: "소형주 무료 풀 PDF 검색",

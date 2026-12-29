@@ -1,7 +1,7 @@
 import { getDashboardData } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 import {
-  ArchivedStockRow,
+  ArchiveSetRow,
   SavedScreenRow,
   StockScreener,
 } from "@/components/StockScreener";
@@ -17,12 +17,12 @@ export default async function ScreenerPage() {
 
   let savedScreens: SavedScreenRow[] = [];
   let sectors: string[] = [];
-  let archivedItems: ArchivedStockRow[] = [];
+  let archiveSets: ArchiveSetRow[] = [];
 
   if (isSupabaseServerConfigured()) {
     try {
       const sb = await createSupabaseServerClient();
-      const [{ data: sRows }, { data: secRows }, { data: archRows }] =
+      const [{ data: sRows }, { data: secRows }, { data: setRows }] =
         await Promise.all([
           sb
             .from("saved_screens")
@@ -34,7 +34,7 @@ export default async function ScreenerPage() {
             .not("sector", "is", null)
             .limit(5000),
           sb
-            .from("screener_archive")
+            .from("screener_archive_sets")
             .select("*")
             .order("created_at", { ascending: false }),
         ]);
@@ -47,7 +47,7 @@ export default async function ScreenerPage() {
             .filter(Boolean) as string[]
         )
       ).sort();
-      archivedItems = (archRows ?? []) as ArchivedStockRow[];
+      archiveSets = (setRows ?? []) as ArchiveSetRow[];
     } catch {
       savedScreens = [];
     }
@@ -64,7 +64,7 @@ export default async function ScreenerPage() {
         initialSavedScreens={savedScreens}
         availableSectors={sectors}
         initialUserStockStatus={userStockStatus}
-        initialArchive={archivedItems}
+        initialArchiveSets={archiveSets}
       />
     </AppShell>
   );
