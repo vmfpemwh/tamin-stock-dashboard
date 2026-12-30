@@ -2,14 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
+  BookmarkPlus,
   BookOpen,
+  Calculator,
   Check,
   CheckSquare,
   FileText,
   FolderOpen,
+  GitCompare,
   HelpCircle,
   MessageSquareText,
   Newspaper,
@@ -47,6 +52,10 @@ import {
 import { StockAnalyticsStrip } from "./StockAnalyticsStrip";
 import { FilingsAndSourcesTab } from "./FilingsAndSourcesTab";
 import { ReportsSubstackTab } from "./ReportsSubstackTab";
+import { ValuationDcfTab } from "./ValuationDcfTab";
+import { PeersCompareTab } from "./PeersCompareTab";
+import { QuickAlertModal } from "./QuickAlertModal";
+import { useDashboardPreferences } from "./DashboardPreferencesProvider";
 
 const NOTION_TEMPLATE_MD = `## 1. Company Overview
 - 비즈니스 모델 및 매출 세그먼트:
@@ -74,6 +83,8 @@ const NOTION_TEMPLATE_MD = `## 1. Company Overview
 
 type TabKey =
   | "thesis"
+  | "valuation"
+  | "peers"
   | "notes"
   | "todo"
   | "sources"
@@ -123,10 +134,46 @@ export function StockWorkspace({
   transactions?: AccountTransactionRecord[];
   news: NewsItem[];
 }) {
+  const searchParams = useSearchParams();
+  const { businessOwnerMode, privacyMode, recordVisitedTicker } =
+    useDashboardPreferences();
   const [stock, setStock] = useState<StockRecord>(initialStock);
-  const [tab, setTab] = useState<TabKey>("thesis");
+  const initialUrlTab = searchParams.get("tab") as TabKey | null;
+  const [tab, setTab] = useState<TabKey>(initialUrlTab || "thesis");
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
+  const [wlAddedMsg, setWlAddedMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+
+  useEffect(() => {
+    recordVisitedTicker(initialStock.ticker, initialStock.name);
+  }, [initialStock.ticker, initialStock.name, recordVisitedTicker]);
+
+  async function handleQuickAddToWatchlist() {
+    try {
+      const wlRes = await fetch("/api/watchlists");
+      if (!wlRes.ok) return;
+      const wlJson = await wlRes.json();
+      const firstWl = wlJson.watchlists?.[0];
+      if (!firstWl) return;
+      const addRes = await fetch("/api/watchlists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          watchlist_id: firstWl.id,
+          ticker: stock.ticker,
+          company_name: stock.name,
+          target_buy_price: stock.target_price,
+        }),
+      });
+      if (addRes.ok) {
+        setWlAddedMsg(`"${firstWl.name}"에 추가됨`);
+        setTimeout(() => setWlAddedMsg(null), 3000);
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   // Multi-notes state + Undo history stack (Ctrl+Z)
   const [notes, setNotes] = useState<StockNote[]>(() => {
@@ -634,6 +681,20 @@ export function StockWorkspace({
               >
                 4지표 비교 차트 ↗
               </Link>
+              <button
+                onClick={() => void handleQuickAddToWatchlist()}
+                className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5" />
+                {wlAddedMsg || "워치리스트 추가"}
+              </button>
+              <button
+                onClick={() => setAlertModalOpen(true)}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer"
+              >
+                <Bell className="w-3.5 h-3.5" />
+                알림 설정
+              </button>
             </div>
             {stock.one_liner && (
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -680,14 +741,14 @@ export function StockWorkspace({
               <div className="text-right border-r border-slate-200 dark:border-slate-800 pr-5">
                 <div className="text-[11px] text-slate-500">내 보유 현황</div>
                 <div className="text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-300">
-                  {formatCurrency(totalValue)}
+                  {privacyMode ? "••••" : formatCurrency(totalValue)}
                 </div>
                 <div className="text-[11px] text-slate-500 tabular-nums">
                   {totalShares.toLocaleString(undefined, {
                     maximumFractionDigits: 3,
                   })}
                   주
-                  {weightedAvgCost != null && (
+                  {weightedAvgCost != null && !privacyMode && (
                     <> · 평단 ${weightedAvgCost.toFixed(2)}</>
                   )}
                 </div>
@@ -706,27 +767,35 @@ export function StockWorkspace({
               </div>
             )}
             <div className="text-right">
-              <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-                {formatCurrency(m?.price)}
-              </div>
-              <div className="text-xs tabular-nums text-slate-500">
-                {m?.change_pct != null && (
-                  <span
-                    className={
-                      m.change_pct >= 0
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-rose-600 dark:text-rose-400"
-                    }
-                  >
-                    {formatPct(m.change_pct, true)}
-                  </span>
-                )}
-                {m?.market_cap != null && (
-                  <span className="ml-2 text-slate-500">
-                    시총 {formatMarketCap(m.market_cap)}
-                  </span>
-                )}
-              </div>
+              {businessOwnerMode ? (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-300 font-semibold">
+                  오너 모드 (주가 숨김)
+                </div>
+              ) : (
+                <>
+                  <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                    {formatCurrency(m?.price)}
+                  </div>
+                  <div className="text-xs tabular-nums text-slate-500">
+                    {m?.change_pct != null && (
+                      <span
+                        className={
+                          m.change_pct >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
+                        }
+                      >
+                        {formatPct(m.change_pct, true)}
+                      </span>
+                    )}
+                    {m?.market_cap != null && (
+                      <span className="ml-2 text-slate-500">
+                        시총 {formatMarketCap(m.market_cap)}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -737,17 +806,17 @@ export function StockWorkspace({
             { label: "ROIC", value: formatPct(m?.roic), sub: "SEC 공식 산출" },
             {
               label: "FCF Yield",
-              value: formatPct(m?.fcf_yield),
+              value: businessOwnerMode ? "—" : formatPct(m?.fcf_yield),
               sub: "FCF / 시가총액",
             },
             {
               label: "Forward P/E",
-              value: formatMultiple(m?.forward_pe),
+              value: businessOwnerMode ? "—" : formatMultiple(m?.forward_pe),
               sub: "선행 PER",
             },
             {
               label: "EV / EBIT",
-              value: formatMultiple(m?.ev_ebit),
+              value: businessOwnerMode ? "—" : formatMultiple(m?.ev_ebit),
               sub: "기업가치 배수",
             },
             {
@@ -757,7 +826,7 @@ export function StockWorkspace({
             },
             {
               label: "52주 범위",
-              value:
+              value: businessOwnerMode ? "오너 모드" :
                 m?.low_52w != null && m?.high_52w != null
                   ? `$${m.low_52w.toFixed(0)} ~ $${m.high_52w.toFixed(0)}`
                   : "-",
@@ -870,6 +939,16 @@ export function StockWorkspace({
       <div className="flex flex-wrap gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
         {[
           { key: "thesis" as TabKey, label: "투자논거 · Watch", icon: Target },
+          {
+            key: "valuation" as TabKey,
+            label: "밸류에이션 · DCF",
+            icon: Calculator,
+          },
+          {
+            key: "peers" as TabKey,
+            label: "경쟁사 · ProTips",
+            icon: GitCompare,
+          },
           {
             key: "notes" as TabKey,
             label: `리서치 노트 (${notes.length})`,
@@ -1997,9 +2076,30 @@ export function StockWorkspace({
         </div>
       )}
 
+      {/* TAB: Valuation & DCF / Reverse DCF */}
+      {tab === "valuation" && (
+        <ValuationDcfTab
+          ticker={stock.ticker}
+          companyName={stock.name}
+          fallbackPrice={m?.price}
+        />
+      )}
+
+      {/* TAB: Peers / Comps & ProTips */}
+      {tab === "peers" && <PeersCompareTab ticker={stock.ticker} />}
+
       {/* TAB 8: Full Reports & Substack */}
       {tab === "reports" && (
         <ReportsSubstackTab ticker={stock.ticker} companyName={stock.name} />
+      )}
+
+      {alertModalOpen && (
+        <QuickAlertModal
+          ticker={stock.ticker}
+          companyName={stock.name}
+          currentPrice={m?.price}
+          onClose={() => setAlertModalOpen(false)}
+        />
       )}
     </div>
   );

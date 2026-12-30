@@ -1282,3 +1282,256 @@ export async function buildMultiMetricSeries(params: {
 
   return { points, sources };
 }
+
+export interface ValuationAnnualPoint {
+  year: string;
+  endDate: string;
+  revenueM: number | null;
+  operatingIncomeM: number | null;
+  netIncomeM: number | null;
+  ocfM: number | null;
+  capexM: number | null;
+  fcfM: number | null;
+  daM: number | null;
+  sharesM: number | null;
+  opMarginPct: number | null;
+  fcfMarginPct: number | null;
+  netMarginPct: number | null;
+  eps: number | null;
+}
+
+export interface ValuationBaseline {
+  ticker: string;
+  source: string;
+  currentPrice: number | null;
+  sharesM: number | null;
+  marketCapM: number | null;
+  ttmRevenueM: number | null;
+  ttmOperatingIncomeM: number | null;
+  ttmNetIncomeM: number | null;
+  ttmOcfM: number | null;
+  ttmCapexM: number | null;
+  ttmFcfM: number | null;
+  ttmDaM: number | null;
+  ttmTaxRatePct: number | null;
+  ttmEps: number | null;
+  cashM: number | null;
+  totalDebtM: number | null;
+  netCashM: number | null;
+  revCagr3y: number | null;
+  revCagr5y: number | null;
+  revCagr10y: number | null;
+  fcfCagr3y: number | null;
+  fcfCagr5y: number | null;
+  fcfCagr10y: number | null;
+  epsCagr3y: number | null;
+  epsCagr5y: number | null;
+  avgOpMargin5y: number | null;
+  avgFcfMargin5y: number | null;
+  avgNetMargin5y: number | null;
+  avgShareChange3yPct: number | null;
+  currentPe: number | null;
+  currentEvFcf: number | null;
+  annualHistory: ValuationAnnualPoint[];
+}
+
+function calcCagrPct(startVal: number | null, endVal: number | null, years: number): number | null {
+  if (
+    startVal == null ||
+    endVal == null ||
+    startVal <= 0 ||
+    endVal <= 0 ||
+    years <= 0
+  ) {
+    return null;
+  }
+  const cagr = (Math.pow(endVal / startVal, 1 / years) - 1) * 100;
+  return Number.isFinite(cagr) ? Number(cagr.toFixed(2)) : null;
+}
+
+function toM(v: number | null): number | null {
+  if (v == null || !Number.isFinite(v)) return null;
+  return Number((v / 1e6).toFixed(2));
+}
+
+export async function getTickerValuationBaseline(
+  tickerRaw: string
+): Promise<ValuationBaseline> {
+  const ticker = tickerRaw.trim().toUpperCase();
+  const raw = await getTickerRaw(ticker);
+
+  const latestPrice =
+    raw.prices.length > 0 ? raw.prices[raw.prices.length - 1].close : null;
+
+  const annualSorted = [...raw.annual].sort((a, b) =>
+    a.endDate.localeCompare(b.endDate)
+  );
+  const ttmSorted = [...raw.ttm].sort((a, b) =>
+    a.endDate.localeCompare(b.endDate)
+  );
+
+  const latestTtm =
+    ttmSorted.length > 0
+      ? ttmSorted[ttmSorted.length - 1]
+      : annualSorted.length > 0
+      ? annualSorted[annualSorted.length - 1]
+      : null;
+
+  const annualHistory: ValuationAnnualPoint[] = annualSorted
+    .slice(-11)
+    .map((p) => {
+      const fcf =
+        p.ocf != null && p.capex != null
+          ? p.ocf - Math.abs(p.capex)
+          : p.ocf != null
+          ? p.ocf
+          : null;
+      const rev = p.revenue;
+      const opM =
+        rev && rev > 0 && p.operatingIncome != null
+          ? Number(((p.operatingIncome / rev) * 100).toFixed(2))
+          : null;
+      const fcfMgn =
+        rev && rev > 0 && fcf != null
+          ? Number(((fcf / rev) * 100).toFixed(2))
+          : null;
+      const netMgn =
+        rev && rev > 0 && p.netIncome != null
+          ? Number(((p.netIncome / rev) * 100).toFixed(2))
+          : null;
+      return {
+        year: p.endDate.slice(0, 4),
+        endDate: p.endDate,
+        revenueM: toM(rev),
+        operatingIncomeM: toM(p.operatingIncome),
+        netIncomeM: toM(p.netIncome),
+        ocfM: toM(p.ocf),
+        capexM: p.capex != null ? toM(Math.abs(p.capex)) : null,
+        fcfM: toM(fcf),
+        daM: toM(p.da),
+        sharesM: toM(p.shares),
+        opMarginPct: opM,
+        fcfMarginPct: fcfMgn,
+        netMarginPct: netMgn,
+        eps:
+          p.dilutedEps != null
+            ? Number(p.dilutedEps.toFixed(2))
+            : p.netIncome != null && p.shares && p.shares > 0
+            ? Number((p.netIncome / p.shares).toFixed(2))
+            : null,
+      };
+    });
+
+  const lastAnnIdx = annualHistory.length - 1;
+  const pickBack = (yearsBack: number) =>
+    lastAnnIdx - yearsBack >= 0 ? annualHistory[lastAnnIdx - yearsBack] : null;
+  const latestAnn = lastAnnIdx >= 0 ? annualHistory[lastAnnIdx] : null;
+  const ann3 = pickBack(3);
+  const ann5 = pickBack(5);
+  const ann10 = pickBack(Math.min(10, lastAnnIdx));
+  const ann10Years =
+    latestAnn && ann10 ? Math.max(1, Number(latestAnn.year) - Number(ann10.year)) : 10;
+
+  const last5 = annualHistory.slice(-5);
+  const avgNums = (arr: Array<number | null>): number | null => {
+    const valid = arr.filter((x): x is number => x != null && Number.isFinite(x));
+    if (valid.length === 0) return null;
+    return Number((valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2));
+  };
+
+  const ttmRevM = toM(latestTtm?.revenue ?? null);
+  const ttmOpIncM = toM(latestTtm?.operatingIncome ?? null);
+  const ttmNetIncM = toM(latestTtm?.netIncome ?? null);
+  const ttmOcfM = toM(latestTtm?.ocf ?? null);
+  const ttmCapexM =
+    latestTtm?.capex != null ? toM(Math.abs(latestTtm.capex)) : null;
+  const ttmFcfM =
+    ttmOcfM != null && ttmCapexM != null
+      ? Number((ttmOcfM - ttmCapexM).toFixed(2))
+      : ttmOcfM;
+  const ttmDaM = toM(latestTtm?.da ?? null);
+  const sharesM = toM(latestTtm?.shares ?? null) ?? latestAnn?.sharesM ?? null;
+  const cashM = toM(latestTtm?.cash ?? null);
+  const totalDebtM = toM(latestTtm?.totalDebt ?? null);
+  const netCashM =
+    cashM != null || totalDebtM != null
+      ? Number(((cashM ?? 0) - (totalDebtM ?? 0)).toFixed(2))
+      : null;
+
+  let ttmTaxRatePct: number | null = null;
+  if (
+    latestTtm?.pretaxIncome &&
+    latestTtm.pretaxIncome > 0 &&
+    latestTtm.taxExpense != null
+  ) {
+    const rate = (latestTtm.taxExpense / latestTtm.pretaxIncome) * 100;
+    if (rate >= 0 && rate <= 50) {
+      ttmTaxRatePct = Number(rate.toFixed(1));
+    }
+  }
+
+  const marketCapM =
+    latestPrice != null && sharesM != null && sharesM > 0
+      ? Number((latestPrice * sharesM).toFixed(2))
+      : null;
+  const ttmEps =
+    latestTtm?.dilutedEps != null
+      ? Number(latestTtm.dilutedEps.toFixed(2))
+      : ttmNetIncM != null && sharesM && sharesM > 0
+      ? Number((ttmNetIncM / sharesM).toFixed(2))
+      : null;
+
+  const currentPe =
+    latestPrice != null && ttmEps != null && ttmEps > 0
+      ? Number((latestPrice / ttmEps).toFixed(2))
+      : null;
+  const evM =
+    marketCapM != null ? marketCapM - (netCashM ?? 0) : null;
+  const currentEvFcf =
+    evM != null && ttmFcfM != null && ttmFcfM > 0
+      ? Number((evM / ttmFcfM).toFixed(2))
+      : null;
+
+  const shareCagr3y = calcCagrPct(ann3?.sharesM ?? null, latestAnn?.sharesM ?? null, 3);
+
+  return {
+    ticker,
+    source: raw.source,
+    currentPrice: latestPrice != null ? Number(latestPrice.toFixed(2)) : null,
+    sharesM,
+    marketCapM,
+    ttmRevenueM: ttmRevM,
+    ttmOperatingIncomeM: ttmOpIncM,
+    ttmNetIncomeM: ttmNetIncM,
+    ttmOcfM,
+    ttmCapexM,
+    ttmFcfM,
+    ttmDaM,
+    ttmTaxRatePct: ttmTaxRatePct ?? 21,
+    ttmEps,
+    cashM,
+    totalDebtM,
+    netCashM,
+    revCagr3y: calcCagrPct(ann3?.revenueM ?? null, latestAnn?.revenueM ?? null, 3),
+    revCagr5y: calcCagrPct(ann5?.revenueM ?? null, latestAnn?.revenueM ?? null, 5),
+    revCagr10y:
+      ann10 && ann10Years >= 6
+        ? calcCagrPct(ann10.revenueM, latestAnn?.revenueM ?? null, ann10Years)
+        : null,
+    fcfCagr3y: calcCagrPct(ann3?.fcfM ?? null, latestAnn?.fcfM ?? null, 3),
+    fcfCagr5y: calcCagrPct(ann5?.fcfM ?? null, latestAnn?.fcfM ?? null, 5),
+    fcfCagr10y:
+      ann10 && ann10Years >= 6
+        ? calcCagrPct(ann10.fcfM, latestAnn?.fcfM ?? null, ann10Years)
+        : null,
+    epsCagr3y: calcCagrPct(ann3?.eps ?? null, latestAnn?.eps ?? null, 3),
+    epsCagr5y: calcCagrPct(ann5?.eps ?? null, latestAnn?.eps ?? null, 5),
+    avgOpMargin5y: avgNums(last5.map((x) => x.opMarginPct)),
+    avgFcfMargin5y: avgNums(last5.map((x) => x.fcfMarginPct)),
+    avgNetMargin5y: avgNums(last5.map((x) => x.netMarginPct)),
+    avgShareChange3yPct: shareCagr3y,
+    currentPe,
+    currentEvFcf,
+    annualHistory,
+  };
+}

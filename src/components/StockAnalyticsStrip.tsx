@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowUpRight,
   BarChart3,
   Building2,
   ChevronDown,
@@ -10,6 +12,7 @@ import {
   ExternalLink,
   RefreshCw,
   UserCheck,
+  Users,
 } from "lucide-react";
 import {
   Bar,
@@ -205,6 +208,20 @@ export function StockAnalyticsStrip({
     "date" | "shares" | "tradePct" | "value" | "priceChangePct"
   >("date");
   const [txSortDir, setTxSortDir] = useState<"desc" | "asc">("desc");
+  const [guruHolders, setGuruHolders] = useState<
+    Array<{
+      guru_slug: string;
+      guru_name: string;
+      firm_name: string;
+      style_tag: string;
+      period_end: string;
+      portfolio_weight_pct: number;
+      shares_change_pct: number | null;
+      action_type: string;
+      value_usd: number;
+    }>
+  >([]);
+  const [guruLoadedTicker, setGuruLoadedTicker] = useState<string>("");
 
   async function loadOwnership(opts?: { refresh?: boolean; more?: boolean }) {
     if (opts?.more) setLoadingMore(true);
@@ -229,6 +246,13 @@ export function StockAnalyticsStrip({
       !loadingOwn
     ) {
       void loadOwnership();
+    }
+    if (panel === "institutional" && guruLoadedTicker !== ticker) {
+      setGuruLoadedTicker(ticker);
+      fetch(`/api/gurus?ticker=${encodeURIComponent(ticker)}`)
+        .then((r) => (r.ok ? r.json() : { tickerHolders: [] }))
+        .then((j) => setGuruHolders(j.tickerHolders ?? []))
+        .catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panel, ticker]);
@@ -476,6 +500,58 @@ export function StockAnalyticsStrip({
                     새로고침
                   </button>
                 </div>
+              </div>
+
+              {/* Superinvestor (Guru 13F) Bidirectional Strip */}
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-emerald-500" />
+                    이 종목을 보유 중인 슈퍼투자자 (SEC 13F · {guruHolders.length}명)
+                  </div>
+                  <Link
+                    href="/gurus"
+                    className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5"
+                  >
+                    전체 구루 13F 보기
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </div>
+                {guruHolders.length === 0 ? (
+                  <div className="text-[11px] text-slate-500">
+                    현재 추적 중인 슈퍼투자자 20인의 최신 13F에서 보유 내역이 없거나 동기화 전입니다.
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {guruHolders.map((g) => (
+                      <Link
+                        key={g.guru_slug}
+                        href={`/gurus/${encodeURIComponent(g.guru_slug)}`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs hover:border-emerald-500/50 transition-colors"
+                      >
+                        <div>
+                          <div className="font-semibold text-slate-900 dark:text-white">
+                            {g.guru_name.split(" (")[0]}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {g.firm_name} · 비중 {g.portfolio_weight_pct.toFixed(1)}%
+                          </div>
+                        </div>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            g.action_type === "NEW" || g.action_type === "ADD"
+                              ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                              : g.action_type === "TRIM"
+                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                          }`}
+                        >
+                          {g.action_type}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {loadingOwn && !ownership ? (
@@ -1159,6 +1235,58 @@ export function StockAnalyticsStrip({
                   />
                   새로고침
                 </button>
+              </div>
+
+              {/* Superinvestor (Guru 13F) Bidirectional Strip */}
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-emerald-500" />
+                    이 종목을 보유 중인 슈퍼투자자 (SEC 13F · {guruHolders.length}명)
+                  </div>
+                  <Link
+                    href="/gurus"
+                    className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5"
+                  >
+                    전체 구루 13F 보기
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </div>
+                {guruHolders.length === 0 ? (
+                  <div className="text-[11px] text-slate-500">
+                    현재 추적 중인 슈퍼투자자 20인의 최신 13F에서 보유 내역이 없거나 동기화 전입니다.
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {guruHolders.map((g) => (
+                      <Link
+                        key={g.guru_slug}
+                        href={`/gurus/${encodeURIComponent(g.guru_slug)}`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs hover:border-emerald-500/50 transition-colors"
+                      >
+                        <div>
+                          <div className="font-semibold text-slate-900 dark:text-white">
+                            {g.guru_name.split(" (")[0]}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {g.firm_name} · 비중 {g.portfolio_weight_pct.toFixed(1)}%
+                          </div>
+                        </div>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            g.action_type === "NEW" || g.action_type === "ADD"
+                              ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                              : g.action_type === "TRIM"
+                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                          }`}
+                        >
+                          {g.action_type}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {loadingOwn && !ownership ? (

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getStockByTicker } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
@@ -18,12 +19,20 @@ export default async function StockDetailPage({
 
   return (
     <AppShell mode={result.mode}>
-      <StockWorkspace
-        initialStock={result.stock}
-        holdings={result.holdings}
-        transactions={result.transactions}
-        news={result.news}
-      />
+      <Suspense
+        fallback={
+          <div className="p-8 text-center text-xs text-slate-400">
+            종목 워크스페이스를 불러오는 중...
+          </div>
+        }
+      >
+        <StockWorkspace
+          initialStock={result.stock}
+          holdings={result.holdings}
+          transactions={result.transactions}
+          news={result.news}
+        />
+      </Suspense>
     </AppShell>
   );
 }

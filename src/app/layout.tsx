@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { DashboardPreferencesProvider } from "@/components/DashboardPreferencesProvider";
 
 export const metadata: Metadata = {
   title: "Tamin Stock OS | 개인 투자 대시보드",
@@ -39,7 +40,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen">
-        {children}
+        <DashboardPreferencesProvider>{children}</DashboardPreferencesProvider>
       </body>
     </html>
   );

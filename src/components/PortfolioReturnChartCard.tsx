@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatCurrency } from "@/lib/format";
+import { useDashboardPreferences } from "./DashboardPreferencesProvider";
 
 type RangeKey = "1W" | "1M" | "3M" | "6M" | "YTD" | "1Y" | "3Y" | "5Y" | "MAX";
 type ReturnMode = "twr" | "simple";
@@ -62,6 +63,7 @@ interface PerfPayload {
 }
 
 export function PortfolioReturnChartCard() {
+  const { privacyMode } = useDashboardPreferences();
   const [data, setData] = useState<PerfPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState<RangeKey>("MAX");
@@ -235,20 +237,23 @@ export function PortfolioReturnChartCard() {
                     : "text-rose-600 dark:text-rose-400"
                 }
               >
-                {data.current_gain_usd >= 0 ? "+" : ""}
-                {formatCurrency(data.current_gain_usd)} (
+                {privacyMode
+                  ? "••••"
+                  : `${data.current_gain_usd >= 0 ? "+" : ""}${formatCurrency(data.current_gain_usd)}`}{" "}
+                (
                 {data.current_return_pct != null
                   ? `${data.current_return_pct >= 0 ? "+" : ""}${data.current_return_pct.toFixed(1)}%`
                   : "-"}
                 )
               </strong>{" "}
-              · 평가액 {formatCurrency(data.current_market_value)} / 실제 원가{" "}
-              {formatCurrency(data.current_cost_basis)}
+              · 평가액{" "}
+              {privacyMode ? "••••" : formatCurrency(data.current_market_value)} / 실제 원가{" "}
+              {privacyMode ? "••••" : formatCurrency(data.current_cost_basis)}
               {data.total_dividends_usd != null && data.total_dividends_usd > 0 && (
-                <> · 누적 배당 {formatCurrency(data.total_dividends_usd)}</>
+                <> · 누적 배당 {privacyMode ? "••••" : formatCurrency(data.total_dividends_usd)}</>
               )}
               {data.cash_balance_usd != null && data.cash_balance_usd > 0 && (
-                <> · 현금 {formatCurrency(data.cash_balance_usd)}</>
+                <> · 현금 {privacyMode ? "••••" : formatCurrency(data.cash_balance_usd)}</>
               )}
             </div>
           )}

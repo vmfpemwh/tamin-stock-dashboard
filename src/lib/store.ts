@@ -418,8 +418,74 @@ export async function getStockByTicker(ticker: string): Promise<{
 }> {
   const data = await getDashboardData();
   const upper = ticker.toUpperCase();
-  const stock =
+  let stock =
     data.stocks.find((s) => s.ticker.toUpperCase() === upper) ?? null;
+
+  // Fallback: if ticker is not in personal research DB yet, synthesize from 4,798-stock screener_universe
+  if (!stock && isSupabaseServerConfigured()) {
+    const sb = await createSupabaseServerClient();
+    const { data: uRow } = await sb
+      .from("screener_universe")
+      .select(
+        "ticker, name, sector, industry, price, market_cap_m, roic, fcf_yield, forward_pe, pe_ttm, ev_ebit, gross_margin, operating_margin"
+      )
+      .eq("ticker", upper)
+      .maybeSingle();
+
+    if (uRow) {
+      const mcap =
+        uRow.market_cap_m != null ? Number(uRow.market_cap_m) * 1e6 : null;
+      stock = {
+        ticker: upper,
+        name: String(uRow.name || upper),
+        status: "Not started",
+        research_priority: null,
+        circle_of_competence: null,
+        industry: String(uRow.industry || uRow.sector || ""),
+        country: "US",
+        tags: uRow.sector ? [String(uRow.sector)] : [],
+        one_liner: "",
+        reference_links: "",
+        thesis_json: {
+          main_reasons: [],
+          short_thesis: [],
+          trust: [],
+          worry: [],
+          watch: [],
+        },
+        research_notes_md: "",
+        notes: [],
+        documents: [],
+        source_links_json: null,
+        todos: [],
+        questions: [],
+        target_price: null,
+        target_weight_pct: null,
+        notion_url: "",
+        updated_at: new Date().toISOString(),
+        metrics: {
+          ticker: upper,
+          as_of_date: new Date().toISOString().slice(0, 10),
+          price: uRow.price != null ? Number(uRow.price) : null,
+          change_pct: null,
+          market_cap: mcap,
+          roic: uRow.roic != null ? Number(uRow.roic) : null,
+          fcf_yield: uRow.fcf_yield != null ? Number(uRow.fcf_yield) : null,
+          forward_pe: uRow.forward_pe != null ? Number(uRow.forward_pe) : null,
+          trailing_pe: uRow.pe_ttm != null ? Number(uRow.pe_ttm) : null,
+          ev_ebit: uRow.ev_ebit != null ? Number(uRow.ev_ebit) : null,
+          gross_margin:
+            uRow.gross_margin != null ? Number(uRow.gross_margin) : null,
+          operating_margin:
+            uRow.operating_margin != null ? Number(uRow.operating_margin) : null,
+          high_52w: null,
+          low_52w: null,
+          data_source: "SEC EDGAR + Screener Universe",
+        },
+        quarterly_updates: [],
+      };
+    }
+  }
   const holdings = data.holdings.filter(
     (h) => h.ticker.toUpperCase() === upper
   );

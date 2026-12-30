@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Activity,
+  ArrowDown,
+  ArrowUp,
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
@@ -16,6 +18,7 @@ import {
   PieChart as PieChartIcon,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -40,6 +43,23 @@ import {
 } from "@/lib/format";
 import { MacroChartCard } from "./MacroChartCard";
 import { PortfolioReturnChartCard } from "./PortfolioReturnChartCard";
+import { HomeSummaryWidgets } from "./HomeSummaryWidgets";
+import { useDashboardPreferences } from "./DashboardPreferencesProvider";
+
+type HomeSectionId = "portfolio" | "insights" | "macro" | "research_news";
+
+interface HomeWidgetConfig {
+  id: HomeSectionId;
+  label: string;
+  visible: boolean;
+}
+
+const DEFAULT_HOME_WIDGETS: HomeWidgetConfig[] = [
+  { id: "portfolio", label: "보유 포트폴리오 · 누적 수익률", visible: true },
+  { id: "insights", label: "DCF 모델 · 워치리스트 목표가 · 구루 13F", visible: true },
+  { id: "macro", label: "매크로 심리 · VIX · 금리", visible: true },
+  { id: "research_news", label: "분기 로그 · 리서치 종목 · 뉴스", visible: true },
+];
 
 const PIE_COLORS = [
   "#10b981",
@@ -71,11 +91,77 @@ function formatCentralTimestamp(iso?: string | null): string {
 
 export function HomeDashboard({ data }: { data: DashboardPayload }) {
   const router = useRouter();
+  const { privacyMode, businessOwnerMode } = useDashboardPreferences();
   const [scope, setScope] = useState<"all" | "individual">("all");
   const [showAllHoldings, setShowAllHoldings] = useState(false);
   const [macroHistory, setMacroHistory] = useState<MacroHistoryPayload | null>(null);
   const [macroLoading, setMacroLoading] = useState(true);
   const [autoSyncingFidelity, setAutoSyncingFidelity] = useState(false);
+  const [widgets, setWidgets] = useState<HomeWidgetConfig[]>(DEFAULT_HOME_WIDGETS);
+  const [editingLayout, setEditingLayout] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("tamin-home-widgets");
+      if (saved) {
+        const parsed = JSON.parse(saved) as HomeWidgetConfig[];
+        if (Array.isArray(parsed) && parsed.length === DEFAULT_HOME_WIDGETS.length) {
+          setWidgets(parsed);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    fetch("/api/dashboard-layout")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (
+          j?.layout?.widgets_json &&
+          Array.isArray(j.layout.widgets_json) &&
+          j.layout.widgets_json.length === DEFAULT_HOME_WIDGETS.length
+        ) {
+          setWidgets(j.layout.widgets_json);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function saveWidgetLayout(next: HomeWidgetConfig[]) {
+    setWidgets(next);
+    try {
+      localStorage.setItem("tamin-home-widgets", JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    fetch("/api/dashboard-layout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ widgets_json: next }),
+    }).catch(() => {});
+  }
+
+  function toggleWidgetVisible(id: HomeSectionId) {
+    saveWidgetLayout(
+      widgets.map((w) => (w.id === id ? { ...w, visible: !w.visible } : w))
+    );
+  }
+
+  function moveWidget(idx: number, dir: -1 | 1) {
+    const target = idx + dir;
+    if (target < 0 || target >= widgets.length) return;
+    const next = [...widgets];
+    const tmp = next[idx];
+    next[idx] = next[target];
+    next[target] = tmp;
+    saveWidgetLayout(next);
+  }
+
+  const isSectionVisible = (id: HomeSectionId) =>
+    widgets.find((w) => w.id === id)?.visible ?? true;
+  const sectionOrder = (id: HomeSectionId) => {
+    const idx = widgets.findIndex((w) => w.id === id);
+    return idx >= 0 ? idx : 99;
+  };
 
   // Auto-sync Fidelity via SnapTrade at most once every 12 hours when dashboard is opened
   useEffect(() => {
@@ -292,9 +378,83 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
+      {/* Custom Home Dashboard Editor Bar (Personalize Modules) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 -mb-2">
+        <div className="text-xs text-slate-500 dark:text-slate-400">
+          나만의 투자 대시보드 · 위젯 순서와 표시 여부를 자유롭게 편집할 수 있습니다.
+        </div>
+        <button
+          onClick={() => setEditingLayout((v) => !v)}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer transition-colors ${
+            editingLayout
+              ? "bg-emerald-500 text-slate-950 border-emerald-500 font-semibold"
+              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          }`}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          {editingLayout ? "편집 완료" : "대시보드 편집"}
+        </button>
+      </div>
+
+      {editingLayout && (
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/5 p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-900 dark:text-white">
+              홈 위젯 표시 및 순서 설정 (자동 저장)
+            </span>
+            <button
+              onClick={() => saveWidgetLayout(DEFAULT_HOME_WIDGETS)}
+              className="text-[11px] text-slate-500 hover:text-emerald-500 underline cursor-pointer"
+            >
+              기본 배치로 복원
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {widgets.map((w, idx) => (
+              <div
+                key={w.id}
+                className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs"
+              >
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={w.visible}
+                    onChange={() => toggleWidgetVisible(w.id)}
+                    className="accent-emerald-500"
+                  />
+                  <span className="font-medium text-slate-800 dark:text-slate-200">
+                    {w.label}
+                  </span>
+                </label>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => moveWidget(idx, -1)}
+                    disabled={idx === 0}
+                    className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => moveWidget(idx, 1)}
+                    disabled={idx === widgets.length - 1}
+                    className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 cursor-pointer"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 1. TOP: Portfolio + Cumulative Return + Donut Pie Chart + Top 10 Holdings */}
-      <section className="rounded-xl border card-surface p-5">
+      {isSectionVisible("portfolio") && (
+      <section
+        style={{ order: sectionOrder("portfolio") }}
+        className="rounded-xl border card-surface p-5"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <Wallet className="w-4 h-4 text-emerald-500" />
@@ -337,7 +497,7 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
               </button>
             </div>
             <Link
-              href="/accounts"
+              href="/portfolios?tab=accounts"
               className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 text-slate-700 dark:text-slate-300"
             >
               계좌 연동 · CSV
@@ -441,7 +601,7 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
                   <div className="flex items-baseline gap-3">
                     <span className="text-xs text-slate-500">총 평가액</span>
                     <span className="text-xl font-bold tabular-nums text-slate-900 dark:text-white">
-                      {formatCurrency(scopedHoldings.total)}
+                      {privacyMode ? "••••" : formatCurrency(scopedHoldings.total)}
                     </span>
                     <span className="text-xs text-slate-500">
                       {scopedHoldings.list.length}개 종목
@@ -479,7 +639,7 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
                             {item.ticker}
                           </span>
                           <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-100">
-                            {weight.toFixed(1)}% ({formatCurrency(item.value)})
+                            {weight.toFixed(1)}% ({privacyMode ? "••••" : formatCurrency(item.value)})
                           </span>
                         </div>
                         <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -613,9 +773,18 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
           </div>
         </div>
       </section>
+      )}
+
+      {/* 1.5 NEW: Valuation Models Top 5 + Watchlist Targets + Superinvestor 13F Consensus */}
+      {isSectionVisible("insights") && (
+        <div style={{ order: sectionOrder("insights") }}>
+          <HomeSummaryWidgets />
+        </div>
+      )}
 
       {/* 2. BELOW PORTFOLIO: Compact Side-by-Side Macro Section (Fear & Greed + VIX + S&P 500 + US 10Y) */}
-      <section className="space-y-2.5">
+      {isSectionVisible("macro") && (
+      <section style={{ order: sectionOrder("macro") }} className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Gauge className="w-4 h-4 text-emerald-500" />
@@ -769,9 +938,14 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. Bottom 2-Column: Quarterly Log & In Research + Searchable News */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {isSectionVisible("research_news") && (
+      <div
+        style={{ order: sectionOrder("research_news") }}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+      >
         <section className="lg:col-span-7 space-y-5">
           {/* Quarterly Log */}
           <div className="rounded-xl border card-surface p-5">
@@ -874,10 +1048,10 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
                     </div>
                     <div className="text-right tabular-nums shrink-0">
                       <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {formatCurrency(st.metrics?.price)}
+                        {businessOwnerMode ? "—" : formatCurrency(st.metrics?.price)}
                       </div>
                       <div className="text-[11px] text-slate-500">
-                        EV/EBIT {formatMultiple(st.metrics?.ev_ebit)}
+                        EV/EBIT {businessOwnerMode ? "—" : formatMultiple(st.metrics?.ev_ebit)}
                       </div>
                     </div>
                   </Link>
@@ -982,6 +1156,7 @@ export function HomeDashboard({ data }: { data: DashboardPayload }) {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }
