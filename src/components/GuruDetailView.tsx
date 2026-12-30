@@ -27,6 +27,33 @@ interface GuruInfo {
   latest_period_end: string | null;
   latest_filed_at: string | null;
   prev_period_end: string | null;
+  updated_at?: string | null;
+}
+
+function formatQuarter(dateStr: string | null | undefined): string {
+  if (!dateStr) return "-";
+  const [y, m] = dateStr.split("-");
+  const mn = Number(m);
+  if (!y || !mn) return dateStr;
+  const q = mn <= 3 ? "Q1" : mn <= 6 ? "Q2" : mn <= 9 ? "Q3" : "Q4";
+  return `${y} ${q} (${dateStr})`;
+}
+
+function formatCtTime(iso: string | null | undefined): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const g = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${g("year")}-${g("month")}-${g("day")} ${g("hour")}:${g("minute")} CT`;
 }
 
 interface GuruHoldingRow {
@@ -74,7 +101,7 @@ export function GuruDetailView({ slug }: { slug: string }) {
   const [actionFilter, setActionFilter] = useState<string>("ACTIVE");
   const [toast, setToast] = useState<string | null>(null);
 
-  async function loadDetail() {
+  async function loadDetail(): Promise<GuruInfo | null> {
     setLoading(true);
     try {
       const res = await fetch(`/api/gurus/${encodeURIComponent(slug)}`);
@@ -82,14 +109,41 @@ export function GuruDetailView({ slug }: { slug: string }) {
         const j = await res.json();
         setGuru(j.guru);
         setHoldings(j.holdings ?? []);
+        return j.guru as GuruInfo;
       }
     } finally {
       setLoading(false);
     }
+    return null;
   }
 
   useEffect(() => {
-    void loadDetail();
+    let active = true;
+    loadDetail().then(async (g) => {
+      if (!active || !g) return;
+      const stale =
+        !g.latest_filed_at ||
+        !g.updated_at ||
+        Date.now() - new Date(g.updated_at).getTime() > 7 * 24 * 3600 * 1000;
+      if (stale) {
+        setSyncing(true);
+        try {
+          const r = await fetch("/api/gurus/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ slug }),
+          });
+          if (r.ok && active) {
+            await loadDetail();
+          }
+        } finally {
+          if (active) setSyncing(false);
+        }
+      }
+    });
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
@@ -269,6 +323,17 @@ export function GuruDetailView({ slug }: { slug: string }) {
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {guru.firm_name} · SEC CIK {guru.cik} · {guru.bio}
           </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">
+              기준 분기: {formatQuarter(guru.latest_period_end)}
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">
+              SEC 공시일: {guru.latest_filed_at ?? "-"}
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium">
+              대시보드 최종 갱신: {formatCtTime(guru.updated_at)}
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

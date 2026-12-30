@@ -22,7 +22,7 @@ export async function GET(
       const sb = await createSupabaseServerClient();
       const { data: uRow } = await sb
         .from("screener_universe")
-        .select("name, price, forward_pe, pe_ttm, ev_fcf, market_cap_m")
+        .select("name, price, forward_pe, pe_ttm, p_fcf, market_cap_m")
         .eq("ticker", clean)
         .maybeSingle();
       if (uRow) {

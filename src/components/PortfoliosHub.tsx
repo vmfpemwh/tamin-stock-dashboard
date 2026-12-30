@@ -175,7 +175,7 @@ const SHARED_VIEW_PRESETS: Record<
       { key: "debt_to_equity", label: "부채비율", fmt: "x" },
       { key: "piotroski_f", label: "F-Score", fmt: "num" },
       { key: "dividend_yield", label: "배당률", fmt: "pct" },
-      { key: "return_1y_pct", label: "1년 수익률", fmt: "pct" },
+      { key: "return_1y", label: "1년 수익률", fmt: "pct" },
     ],
   },
 };

@@ -14,7 +14,7 @@ interface UniverseRow {
   pe_ttm: number | null;
   forward_pe: number | null;
   ev_ebitda: number | null;
-  ev_fcf: number | null;
+  p_fcf: number | null;
   fcf_yield: number | null;
   roic: number | null;
   roic_5y_avg: number | null;
@@ -28,7 +28,7 @@ interface UniverseRow {
   debt_to_equity: number | null;
   piotroski_f: number | null;
   dividend_yield: number | null;
-  return_1y_pct: number | null;
+  return_1y: number | null;
   fcf_to_net_income?: number | null;
 }
 
@@ -84,13 +84,20 @@ export async function GET(
 
   const sb = await createSupabaseServerClient();
   const selectCols =
-    "ticker, name, sector, industry, price, market_cap_m, pe_ttm, forward_pe, ev_ebitda, ev_fcf, fcf_yield, roic, roic_5y_avg, operating_margin, operating_margin_5y_avg, gross_margin, net_margin, revenue_cagr_3y, eps_cagr_3y, net_debt_to_ebitda, debt_to_equity, piotroski_f, dividend_yield, return_1y_pct";
+    "ticker, name, sector, industry, price, market_cap_m, pe_ttm, forward_pe, ev_ebitda, p_fcf, fcf_yield, roic, roic_5y_avg, operating_margin, operating_margin_5y_avg, gross_margin, net_margin, revenue_cagr_3y, eps_cagr_3y, net_debt_to_ebitda, debt_to_equity, piotroski_f, dividend_yield, return_1y";
 
-  const { data: targetRow } = await sb
+  const { data: targetRow, error: targetErr } = await sb
     .from("screener_universe")
     .select(selectCols)
     .eq("ticker", clean)
     .maybeSingle();
+
+  if (targetErr) {
+    return NextResponse.json(
+      { error: `DB 조회 오류: ${targetErr.message}` },
+      { status: 500 }
+    );
+  }
 
   if (!targetRow) {
     return NextResponse.json(

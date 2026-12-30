@@ -47,7 +47,7 @@ export async function GET() {
     const { data: uRows } = await sb
       .from("screener_universe")
       .select(
-        "ticker, name, sector, industry, price, market_cap_m, pe_ttm, forward_pe, ev_ebitda, ev_fcf, fcf_yield, roic, roic_5y_avg, operating_margin, gross_margin, revenue_cagr_3y, eps_cagr_3y, net_debt_to_ebitda, debt_to_equity, piotroski_f, return_1y_pct, dividend_yield"
+        "ticker, name, sector, industry, price, market_cap_m, pe_ttm, forward_pe, ev_ebitda, p_fcf, fcf_yield, roic, roic_5y_avg, operating_margin, gross_margin, revenue_cagr_3y, eps_cagr_3y, net_debt_to_ebitda, debt_to_equity, piotroski_f, return_1y, dividend_yield"
       )
       .in("ticker", tickers);
     for (const r of uRows ?? []) {

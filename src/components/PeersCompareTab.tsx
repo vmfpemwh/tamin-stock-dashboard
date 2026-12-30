@@ -39,7 +39,7 @@ interface PeerStockRow {
   pe_ttm: number | null;
   forward_pe: number | null;
   ev_ebitda: number | null;
-  ev_fcf: number | null;
+  p_fcf: number | null;
   fcf_yield: number | null;
   roic: number | null;
   roic_5y_avg: number | null;
@@ -52,7 +52,7 @@ interface PeerStockRow {
   debt_to_equity: number | null;
   piotroski_f: number | null;
   dividend_yield: number | null;
-  return_1y_pct: number | null;
+  return_1y: number | null;
 }
 
 interface ProTipItem {
@@ -112,7 +112,7 @@ const COMPARE_VIEWS: Record<
       { key: "pe_ttm", label: "P/E", fmt: "x" },
       { key: "forward_pe", label: "Fwd P/E", fmt: "x" },
       { key: "ev_ebitda", label: "EV/EBITDA", fmt: "x" },
-      { key: "ev_fcf", label: "EV/FCF", fmt: "x" },
+      { key: "p_fcf", label: "P/FCF", fmt: "x" },
       { key: "fcf_yield", label: "FCF Yield", fmt: "pct" },
     ],
   },
@@ -133,7 +133,7 @@ const COMPARE_VIEWS: Record<
       { key: "debt_to_equity", label: "부채비율", fmt: "x" },
       { key: "piotroski_f", label: "F-Score", fmt: "num" },
       { key: "dividend_yield", label: "배당률", fmt: "pct" },
-      { key: "return_1y_pct", label: "1년 수익률", fmt: "pct" },
+      { key: "return_1y", label: "1년 수익률", fmt: "pct" },
     ],
   },
 };
@@ -680,7 +680,7 @@ export function PeersCompareTab({ ticker }: { ticker: string }) {
                           "pe_ttm",
                           "forward_pe",
                           "ev_ebitda",
-                          "ev_fcf",
+                          "p_fcf",
                           "fcf_yield",
                         ].includes(String(c.key));
                       return (

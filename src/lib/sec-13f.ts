@@ -21,10 +21,10 @@ export const SUPERINVESTOR_SEEDS: GuruSeed[] = [
   {
     slug: "bill-ackman",
     name: "빌 애크먼 (Bill Ackman)",
-    firm_name: "Pershing Square Capital",
-    cik: "0001336528",
+    firm_name: "Pershing Square Inc.",
+    cik: "0002026053",
     style_tag: "Concentrated",
-    bio: "8~12개 우량 독점 기업에 초집중 투자하는 행동주의 펀드",
+    bio: "8~15개 우량 독점 기업에 초집중 투자하는 퍼싱스퀘어 (2026 Q2부터 지주사 0002026053 공시)",
   },
   {
     slug: "terry-smith",
@@ -131,12 +131,12 @@ export const SUPERINVESTOR_SEEDS: GuruSeed[] = [
     bio: "30년 장기 복리 트랙레코드의 퀄리티 가치투자",
   },
   {
-    slug: "guy-spier",
-    name: "가이 스피어 (Guy Spier)",
-    firm_name: "Aquamarine Capital",
-    cik: "0001568820",
+    slug: "tom-gayner",
+    name: "톰 게이너 (Tom Gayner)",
+    firm_name: "Markel Group",
+    cik: "0001096343",
     style_tag: "Value",
-    bio: "워렌 버핏 점심 경매 낙찰자, 체크리스트 기반 장기 가치투자",
+    bio: "제2의 버크셔로 불리는 마켈 그룹 CEO, 장기 우량 복리 가치투자",
   },
   {
     slug: "thomas-russo",
@@ -217,6 +217,12 @@ const KNOWN_CUSIP_TO_TICKER: Record<string, string> = {
   "76131D103": "QSR",
   "43300A203": "HLT",
   "44267D107": "HHH",
+  "44267T102": "HHH",
+  "11271J107": "BN",
+  "812215200": "SEG",
+  "42806J700": "HTZ",
+  "H01301128": "ALC",
+  "71535R106": "PSUS",
   "126408103": "CSX",
   "136375102": "CNI",
   "94106L109": "WM",
@@ -893,18 +899,71 @@ export async function fetchLatestTwo13FFilings(cikRaw: string): Promise<{
   const recent = sub.filings?.recent;
   if (!recent?.form) return { latest: null, previous: null };
 
-  // Pick distinct reporting periods for 13F-HR
+  // Check if latest 13F is a 13F-NT (Notice pointing to a parent reporting manager CIK)
+  let activeCik10 = cik10;
+  let activeRecent = recent;
+  for (let i = 0; i < (activeRecent.form?.length ?? 0); i++) {
+    const f = activeRecent.form![i];
+    if (f === "13F-HR" || f === "13F-HR/A") break;
+    if (f === "13F-NT") {
+      try {
+        const ntAcc = (activeRecent.accessionNumber?.[i] ?? "").replace(/-/g, "");
+        const cikNum = String(Number(activeCik10));
+        const ntRes = await fetch(
+          `https://www.sec.gov/Archives/edgar/data/${cikNum}/${ntAcc}/primary_doc.xml`,
+          { headers: { "User-Agent": ua }, cache: "no-store" }
+        );
+        if (ntRes.ok) {
+          const ntXml = await ntRes.text();
+          const parentCik = extractTag(ntXml, "otherManager")
+            ? extractTag(extractTag(ntXml, "otherManager"), "cik")
+            : "";
+          if (parentCik && /^\d{4,10}$/.test(parentCik)) {
+            const nextCik10 = parentCik.padStart(10, "0");
+            if (nextCik10 !== activeCik10) {
+              await sleep(140);
+              const pRes = await fetch(
+                `https://data.sec.gov/submissions/CIK${nextCik10}.json`,
+                { headers: { "User-Agent": ua, Accept: "application/json" }, cache: "no-store" }
+              );
+              if (pRes.ok) {
+                const pSub = (await pRes.json()) as {
+                  filings?: {
+                    recent?: {
+                      form?: string[];
+                      accessionNumber?: string[];
+                      filingDate?: string[];
+                      reportDate?: string[];
+                    };
+                  };
+                };
+                if (pSub.filings?.recent?.form) {
+                  activeCik10 = nextCik10;
+                  activeRecent = pSub.filings.recent;
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // fallback to original CIK's latest 13F-HR
+      }
+      break;
+    }
+  }
+
+  // Pick distinct reporting periods for 13F-HR or 13F-HR/A (preferring latest filing per quarter)
   const seenPeriods = new Set<string>();
   const targets: Array<{ accession: string; filedAt: string; periodEnd: string }> = [];
-  for (let i = 0; i < recent.form.length; i++) {
-    const form = recent.form[i];
-    if (form !== "13F-HR") continue;
-    const periodEnd = recent.reportDate?.[i] || recent.filingDate?.[i] || "";
+  for (let i = 0; i < (activeRecent.form?.length ?? 0); i++) {
+    const form = activeRecent.form![i];
+    if (form !== "13F-HR" && form !== "13F-HR/A") continue;
+    const periodEnd = activeRecent.reportDate?.[i] || activeRecent.filingDate?.[i] || "";
     if (!periodEnd || seenPeriods.has(periodEnd)) continue;
     seenPeriods.add(periodEnd);
     targets.push({
-      accession: recent.accessionNumber?.[i] ?? "",
-      filedAt: recent.filingDate?.[i] ?? "",
+      accession: activeRecent.accessionNumber?.[i] ?? "",
+      filedAt: activeRecent.filingDate?.[i] ?? "",
       periodEnd,
     });
     if (targets.length >= 2) break;
@@ -913,7 +972,7 @@ export async function fetchLatestTwo13FFilings(cikRaw: string): Promise<{
   if (targets.length === 0) return { latest: null, previous: null };
 
   const latest = await fetchSingle13FFiling(
-    cik10,
+    activeCik10,
     targets[0].accession,
     targets[0].filedAt,
     targets[0].periodEnd
@@ -922,7 +981,7 @@ export async function fetchLatestTwo13FFilings(cikRaw: string): Promise<{
   if (targets.length >= 2) {
     await sleep(150);
     previous = await fetchSingle13FFiling(
-      cik10,
+      activeCik10,
       targets[1].accession,
       targets[1].filedAt,
       targets[1].periodEnd

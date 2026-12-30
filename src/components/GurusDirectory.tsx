@@ -33,7 +33,34 @@ interface GuruCardItem {
   new_positions_count: number | null;
   latest_period_end: string | null;
   latest_filed_at: string | null;
+  updated_at?: string | null;
   top_holdings?: GuruPreviewHolding[];
+}
+
+function formatQuarter(dateStr: string | null | undefined): string {
+  if (!dateStr) return "-";
+  const [y, m] = dateStr.split("-");
+  const mn = Number(m);
+  if (!y || !mn) return dateStr;
+  const q = mn <= 3 ? "Q1" : mn <= 6 ? "Q2" : mn <= 9 ? "Q3" : "Q4";
+  return `${y} ${q} (${dateStr})`;
+}
+
+function formatCtTime(iso: string | null | undefined): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const g = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${g("year")}-${g("month")}-${g("day")} ${g("hour")}:${g("minute")} CT`;
 }
 
 interface ConsensusItem {
@@ -68,22 +95,67 @@ export function GurusDirectory() {
   const [styleFilter, setStyleFilter] = useState<string>("ALL");
   const [query, setQuery] = useState("");
 
-  async function loadGurus() {
+  async function loadGurus(): Promise<GuruCardItem[]> {
     setLoading(true);
     try {
       const res = await fetch("/api/gurus");
       if (res.ok) {
         const j = await res.json();
-        setGurus(j.gurus ?? []);
+        const list = (j.gurus ?? []) as GuruCardItem[];
+        setGurus(list);
         setConsensus(j.consensus ?? []);
+        return list;
       }
     } finally {
       setLoading(false);
     }
+    return [];
   }
 
   useEffect(() => {
-    void loadGurus();
+    let active = true;
+    loadGurus().then(async (list) => {
+      if (!active || list.length === 0) return;
+      const staleThresholdMs = 7 * 24 * 3600 * 1000;
+      const maxPeriod = list
+        .map((g) => g.latest_period_end || "")
+        .sort()
+        .reverse()[0];
+      const needsSync = list.filter(
+        (g) =>
+          !g.latest_filed_at ||
+          !g.updated_at ||
+          (maxPeriod && g.latest_period_end && g.latest_period_end < maxPeriod && g.slug !== "michael-burry" && g.slug !== "howard-marks") ||
+          Date.now() - new Date(g.updated_at).getTime() > staleThresholdMs
+      );
+      if (needsSync.length === 0) return;
+
+      // Auto-sync stale or missing gurus silently without requiring manual clicks
+      setSyncing(true);
+      setSyncMsg(
+        `최신 SEC 13F-HR 공시 자동 확인 중 (${needsSync.length}명)...`
+      );
+      try {
+        const loops = Math.min(4, Math.ceil(needsSync.length / 6));
+        for (let i = 0; i < loops && active; i++) {
+          await fetch("/api/gurus/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ batchSize: 6 }),
+          });
+          if (active) await loadGurus();
+        }
+        if (active) setSyncMsg("최신 SEC EDGAR 13F 공시가 자동 반영되었습니다.");
+      } catch {
+        // ignore silent background sync error
+      } finally {
+        if (active) setSyncing(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleSyncBatch() {
@@ -132,6 +204,22 @@ export function GurusDirectory() {
   }, [gurus, styleFilter, query]);
 
   const syncedCount = gurus.filter((g) => Boolean(g.latest_filed_at)).length;
+  const latestPeriodGlobal = useMemo(() => {
+    const periods = gurus
+      .map((g) => g.latest_period_end)
+      .filter((p): p is string => Boolean(p))
+      .sort()
+      .reverse();
+    return periods[0] ?? null;
+  }, [gurus]);
+  const latestSyncedAtGlobal = useMemo(() => {
+    const times = gurus
+      .map((g) => g.updated_at)
+      .filter((t): t is string => Boolean(t))
+      .sort()
+      .reverse();
+    return times[0] ?? null;
+  }, [gurus]);
 
   return (
     <div className="space-y-5">
@@ -143,17 +231,27 @@ export function GurusDirectory() {
             슈퍼투자자 13F 트래커
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            SEC EDGAR Form 13F-HR 공식 XML에서 직접 파싱한 글로벌 가치투자 대가 20인의 분기 포트폴리오와 동시 매수 종목입니다. ({syncedCount}/{gurus.length}명 동기화됨)
+            SEC EDGAR Form 13F-HR 공식 XML 자동 동기화 ({syncedCount}/{gurus.length}명) · 최신 기준 분기{" "}
+            <strong className="text-slate-700 dark:text-slate-200">
+              {formatQuarter(latestPeriodGlobal)}
+            </strong>{" "}
+            · 최종 갱신{" "}
+            <strong className="text-slate-700 dark:text-slate-200">
+              {formatCtTime(latestSyncedAtGlobal)}
+            </strong>
+          </p>
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            SEC 13F는 매 분기 종료 후 최대 45일 이내 공시되며, 페이지 접속 시 미갱신·오래된 공시는 자동 최신화됩니다.
           </p>
         </div>
 
         <button
           onClick={() => void handleSyncBatch()}
           disabled={syncing}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold px-3.5 py-2 text-xs cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-500/50 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium px-3 py-2 text-xs cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
-          {syncing ? "SEC 13F 수집 중..." : "SEC 13F 최신 동기화 (6명 배치)"}
+          {syncing ? "SEC 13F 자동 동기화 중..." : "수동 즉시 재확인"}
         </button>
       </div>
 
@@ -301,8 +399,8 @@ export function GurusDirectory() {
                   )}
                   {g.latest_filed_at && (
                     <div className="text-[10px] text-slate-400 flex justify-between">
-                      <span>기준 분기 {g.latest_period_end}</span>
-                      <span>공시일 {g.latest_filed_at}</span>
+                      <span>기준 {formatQuarter(g.latest_period_end)}</span>
+                      <span>공시 {g.latest_filed_at}</span>
                     </div>
                   )}
                 </div>

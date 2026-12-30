@@ -23,7 +23,8 @@ export async function POST(req: Request) {
 
   const sb = await createSupabaseServerClient();
 
-  // Upsert seeds first
+  // Upsert seeds first (conflict on slug so CIK updates like Pershing Square Inc. apply cleanly)
+  const validSlugs = SUPERINVESTOR_SEEDS.map((s) => s.slug);
   await sb.from("gurus").upsert(
     SUPERINVESTOR_SEEDS.map((s) => ({
       slug: s.slug,
@@ -33,16 +34,18 @@ export async function POST(req: Request) {
       style_tag: s.style_tag,
       bio: s.bio,
     })),
-    { onConflict: "cik" }
+    { onConflict: "slug" }
   );
+  // Remove retired seed slugs (e.g., guy-spier who stopped 13F in 2020)
+  await sb.from("gurus").delete().not("slug", "in", `(${validSlugs.map((s) => `"${s}"`).join(",")})`);
 
   let targetQuery = sb.from("gurus").select("*");
   if (body.slug) {
     targetQuery = targetQuery.eq("slug", body.slug);
   } else {
-    // Sync oldest-updated gurus first so repeated clicks or batch cover all 20
+    // Sync unsynced or oldest-period gurus first (e.g., Q1 2026 before Q3 2026)
     targetQuery = targetQuery
-      .order("latest_filed_at", { ascending: true, nullsFirst: true })
+      .order("latest_period_end", { ascending: true, nullsFirst: true })
       .order("updated_at", { ascending: true })
       .limit(Math.min(body.batchSize ?? 6, 10));
   }
